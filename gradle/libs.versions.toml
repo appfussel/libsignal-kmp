@@ -1,0 +1,14 @@
+[versions]
+kotlin = "2.4.21"
+agp = "9.1.0"
+binary-compatibility-validator = "0.18.2"
+libsignal = "0.106.0"
+
+[libraries]
+libsignal-client = { module = "org.signal:libsignal-client", version.ref = "libsignal" }
+libsignal-android = { module = "org.signal:libsignal-android", version.ref = "libsignal" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+binary-compatibility-validator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version.ref = "binary-compatibility-validator" }

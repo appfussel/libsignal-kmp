@@ -1,0 +1,494 @@
+public final class de/appfussel/libsignal/CiphertextMessage {
+	public fun <init> (Lde/appfussel/libsignal/CiphertextMessageType;[B)V
+	public final fun getType ()Lde/appfussel/libsignal/CiphertextMessageType;
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/CiphertextMessageType : java/lang/Enum {
+	public static final field Companion Lde/appfussel/libsignal/CiphertextMessageType$Companion;
+	public static final field PLAINTEXT Lde/appfussel/libsignal/CiphertextMessageType;
+	public static final field PREKEY Lde/appfussel/libsignal/CiphertextMessageType;
+	public static final field SENDER_KEY Lde/appfussel/libsignal/CiphertextMessageType;
+	public static final field WHISPER Lde/appfussel/libsignal/CiphertextMessageType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()I
+	public static fun valueOf (Ljava/lang/String;)Lde/appfussel/libsignal/CiphertextMessageType;
+	public static fun values ()[Lde/appfussel/libsignal/CiphertextMessageType;
+}
+
+public final class de/appfussel/libsignal/CiphertextMessageType$Companion {
+	public final fun fromValue (I)Lde/appfussel/libsignal/CiphertextMessageType;
+}
+
+public final class de/appfussel/libsignal/Direction : java/lang/Enum {
+	public static final field RECEIVING Lde/appfussel/libsignal/Direction;
+	public static final field SENDING Lde/appfussel/libsignal/Direction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/appfussel/libsignal/Direction;
+	public static fun values ()[Lde/appfussel/libsignal/Direction;
+}
+
+public final class de/appfussel/libsignal/DuplicateMessageException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/GroupCipher {
+	public fun <init> (Lde/appfussel/libsignal/SenderKeyStore;Lde/appfussel/libsignal/ProtocolAddress;)V
+	public final fun decrypt ([B)[B
+	public final fun encrypt (Lkotlin/uuid/Uuid;[B)Lde/appfussel/libsignal/CiphertextMessage;
+}
+
+public final class de/appfussel/libsignal/GroupSessionBuilder {
+	public fun <init> (Lde/appfussel/libsignal/SenderKeyStore;)V
+	public final fun create (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;)Lde/appfussel/libsignal/SenderKeyDistributionMessage;
+	public final fun process (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SenderKeyDistributionMessage;)V
+}
+
+public final class de/appfussel/libsignal/IdentityChange : java/lang/Enum {
+	public static final field NEW_OR_UNCHANGED Lde/appfussel/libsignal/IdentityChange;
+	public static final field REPLACED_EXISTING Lde/appfussel/libsignal/IdentityChange;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/appfussel/libsignal/IdentityChange;
+	public static fun values ()[Lde/appfussel/libsignal/IdentityChange;
+}
+
+public final class de/appfussel/libsignal/IdentityKey {
+	public static final field Companion Lde/appfussel/libsignal/IdentityKey$Companion;
+	public fun <init> (Lde/appfussel/libsignal/PublicKey;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPublicKey ()Lde/appfussel/libsignal/PublicKey;
+	public fun hashCode ()I
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/IdentityKey$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/IdentityKey;
+}
+
+public final class de/appfussel/libsignal/IdentityKeyPair {
+	public static final field Companion Lde/appfussel/libsignal/IdentityKeyPair$Companion;
+	public fun <init> (Lde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/PrivateKey;)V
+	public final fun getIdentityKey ()Lde/appfussel/libsignal/IdentityKey;
+	public final fun getPrivateKey ()Lde/appfussel/libsignal/PrivateKey;
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/IdentityKeyPair$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/IdentityKeyPair;
+	public final fun generate ()Lde/appfussel/libsignal/IdentityKeyPair;
+}
+
+public abstract interface class de/appfussel/libsignal/IdentityKeyStore {
+	public abstract fun getIdentity (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/IdentityKey;
+	public abstract fun getIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
+	public abstract fun getLocalRegistrationId ()I
+	public abstract fun isTrustedIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/Direction;)Z
+	public abstract fun saveIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;)Lde/appfussel/libsignal/IdentityChange;
+}
+
+public final class de/appfussel/libsignal/InMemoryIdentityKeyStore : de/appfussel/libsignal/IdentityKeyStore {
+	public fun <init> (Lde/appfussel/libsignal/IdentityKeyPair;I)V
+	public fun getIdentity (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/IdentityKey;
+	public fun getIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
+	public fun getLocalRegistrationId ()I
+	public fun isTrustedIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/Direction;)Z
+	public fun saveIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;)Lde/appfussel/libsignal/IdentityChange;
+}
+
+public final class de/appfussel/libsignal/InMemoryKyberPreKeyStore : de/appfussel/libsignal/KyberPreKeyStore {
+	public fun <init> ()V
+	public final fun isKyberPreKeyUsed (I)Z
+	public fun loadKyberPreKey (I)Lde/appfussel/libsignal/KyberPreKeyRecord;
+	public fun markKyberPreKeyUsed (IILde/appfussel/libsignal/PublicKey;)V
+	public fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/InMemoryPreKeyStore : de/appfussel/libsignal/PreKeyStore {
+	public fun <init> ()V
+	public final fun containsPreKey (I)Z
+	public fun loadPreKey (I)Lde/appfussel/libsignal/PreKeyRecord;
+	public fun removePreKey (I)V
+	public fun storePreKey (ILde/appfussel/libsignal/PreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/InMemoryProtocolStore : de/appfussel/libsignal/IdentityKeyStore, de/appfussel/libsignal/KyberPreKeyStore, de/appfussel/libsignal/PreKeyStore, de/appfussel/libsignal/ProtocolStore, de/appfussel/libsignal/SenderKeyStore, de/appfussel/libsignal/SessionStore, de/appfussel/libsignal/SignedPreKeyStore {
+	public fun <init> (Lde/appfussel/libsignal/IdentityKeyPair;ILde/appfussel/libsignal/InMemoryIdentityKeyStore;Lde/appfussel/libsignal/InMemoryPreKeyStore;Lde/appfussel/libsignal/InMemorySignedPreKeyStore;Lde/appfussel/libsignal/InMemoryKyberPreKeyStore;Lde/appfussel/libsignal/InMemorySessionStore;Lde/appfussel/libsignal/InMemorySenderKeyStore;)V
+	public synthetic fun <init> (Lde/appfussel/libsignal/IdentityKeyPair;ILde/appfussel/libsignal/InMemoryIdentityKeyStore;Lde/appfussel/libsignal/InMemoryPreKeyStore;Lde/appfussel/libsignal/InMemorySignedPreKeyStore;Lde/appfussel/libsignal/InMemoryKyberPreKeyStore;Lde/appfussel/libsignal/InMemorySessionStore;Lde/appfussel/libsignal/InMemorySenderKeyStore;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getIdentity (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/IdentityKey;
+	public fun getIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
+	public final fun getIdentityKeyStore ()Lde/appfussel/libsignal/InMemoryIdentityKeyStore;
+	public final fun getKyberPreKeyStore ()Lde/appfussel/libsignal/InMemoryKyberPreKeyStore;
+	public fun getLocalRegistrationId ()I
+	public final fun getPreKeyStore ()Lde/appfussel/libsignal/InMemoryPreKeyStore;
+	public final fun getSenderKeyStore ()Lde/appfussel/libsignal/InMemorySenderKeyStore;
+	public final fun getSessionStore ()Lde/appfussel/libsignal/InMemorySessionStore;
+	public final fun getSignedPreKeyStore ()Lde/appfussel/libsignal/InMemorySignedPreKeyStore;
+	public fun isTrustedIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/Direction;)Z
+	public fun loadKyberPreKey (I)Lde/appfussel/libsignal/KyberPreKeyRecord;
+	public fun loadPreKey (I)Lde/appfussel/libsignal/PreKeyRecord;
+	public fun loadSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;)Lde/appfussel/libsignal/SenderKeyRecord;
+	public fun loadSession (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/SessionRecord;
+	public fun loadSignedPreKey (I)Lde/appfussel/libsignal/SignedPreKeyRecord;
+	public fun markKyberPreKeyUsed (IILde/appfussel/libsignal/PublicKey;)V
+	public fun removePreKey (I)V
+	public fun saveIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;)Lde/appfussel/libsignal/IdentityChange;
+	public fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;)V
+	public fun storePreKey (ILde/appfussel/libsignal/PreKeyRecord;)V
+	public fun storeSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;Lde/appfussel/libsignal/SenderKeyRecord;)V
+	public fun storeSession (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SessionRecord;)V
+	public fun storeSignedPreKey (ILde/appfussel/libsignal/SignedPreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/InMemorySenderKeyStore : de/appfussel/libsignal/SenderKeyStore {
+	public fun <init> ()V
+	public fun loadSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;)Lde/appfussel/libsignal/SenderKeyRecord;
+	public fun storeSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;Lde/appfussel/libsignal/SenderKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/InMemorySessionStore : de/appfussel/libsignal/SessionStore {
+	public fun <init> ()V
+	public final fun containsSession (Lde/appfussel/libsignal/ProtocolAddress;)Z
+	public fun loadSession (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/SessionRecord;
+	public fun storeSession (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SessionRecord;)V
+}
+
+public final class de/appfussel/libsignal/InMemorySignedPreKeyStore : de/appfussel/libsignal/SignedPreKeyStore {
+	public fun <init> ()V
+	public fun loadSignedPreKey (I)Lde/appfussel/libsignal/SignedPreKeyRecord;
+	public fun storeSignedPreKey (ILde/appfussel/libsignal/SignedPreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/InvalidKeyException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/InvalidKeyIdException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/InvalidMessageException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/InvalidSessionException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/KEMKeyPair {
+	public static final field Companion Lde/appfussel/libsignal/KEMKeyPair$Companion;
+	public final fun getPublicKey ()Lde/appfussel/libsignal/KEMPublicKey;
+	public final fun getSecretKey ()Lde/appfussel/libsignal/KEMSecretKey;
+}
+
+public final class de/appfussel/libsignal/KEMKeyPair$Companion {
+	public final fun generate ()Lde/appfussel/libsignal/KEMKeyPair;
+}
+
+public final class de/appfussel/libsignal/KEMPublicKey {
+	public static final field Companion Lde/appfussel/libsignal/KEMPublicKey$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/KEMPublicKey$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/KEMPublicKey;
+}
+
+public final class de/appfussel/libsignal/KEMSecretKey {
+	public static final field Companion Lde/appfussel/libsignal/KEMSecretKey$Companion;
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/KEMSecretKey$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/KEMSecretKey;
+}
+
+public final class de/appfussel/libsignal/KeyHelper {
+	public static final field INSTANCE Lde/appfussel/libsignal/KeyHelper;
+	public static final field MAX_PRE_KEY_ID I
+	public final fun generateIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
+	public final fun generateKyberPreKey (Lde/appfussel/libsignal/IdentityKeyPair;IJ)Lde/appfussel/libsignal/KyberPreKeyRecord;
+	public static synthetic fun generateKyberPreKey$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/IdentityKeyPair;IJILjava/lang/Object;)Lde/appfussel/libsignal/KyberPreKeyRecord;
+	public final fun generatePreKeyUpload (Lde/appfussel/libsignal/ProtocolStore;IIIIIJ)Lde/appfussel/libsignal/PreKeyUpload;
+	public static synthetic fun generatePreKeyUpload$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/ProtocolStore;IIIIIJILjava/lang/Object;)Lde/appfussel/libsignal/PreKeyUpload;
+	public final fun generatePreKeys (II)Ljava/util/List;
+	public final fun generateRegistrationId ()I
+	public final fun generateSignedPreKey (Lde/appfussel/libsignal/IdentityKeyPair;IJ)Lde/appfussel/libsignal/SignedPreKeyRecord;
+	public static synthetic fun generateSignedPreKey$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/IdentityKeyPair;IJILjava/lang/Object;)Lde/appfussel/libsignal/SignedPreKeyRecord;
+}
+
+public final class de/appfussel/libsignal/KeyPair {
+	public static final field Companion Lde/appfussel/libsignal/KeyPair$Companion;
+	public fun <init> (Lde/appfussel/libsignal/PublicKey;Lde/appfussel/libsignal/PrivateKey;)V
+	public final fun getPrivateKey ()Lde/appfussel/libsignal/PrivateKey;
+	public final fun getPublicKey ()Lde/appfussel/libsignal/PublicKey;
+}
+
+public final class de/appfussel/libsignal/KeyPair$Companion {
+	public final fun generate ()Lde/appfussel/libsignal/KeyPair;
+}
+
+public final class de/appfussel/libsignal/KyberPreKeyRecord {
+	public static final field Companion Lde/appfussel/libsignal/KyberPreKeyRecord$Companion;
+	public fun <init> (IJLde/appfussel/libsignal/KEMKeyPair;[B)V
+	public final fun getId ()I
+	public final fun getKeyPair ()Lde/appfussel/libsignal/KEMKeyPair;
+	public final fun getSignature ()[B
+	public final fun getTimestamp ()J
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/KyberPreKeyRecord$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/KyberPreKeyRecord;
+}
+
+public abstract interface class de/appfussel/libsignal/KyberPreKeyStore {
+	public abstract fun loadKyberPreKey (I)Lde/appfussel/libsignal/KyberPreKeyRecord;
+	public abstract fun markKyberPreKeyUsed (IILde/appfussel/libsignal/PublicKey;)V
+	public abstract fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/KyberPublicPreKey {
+	public fun <init> (ILde/appfussel/libsignal/KEMPublicKey;[B)V
+	public final fun getId ()I
+	public final fun getPublicKey ()Lde/appfussel/libsignal/KEMPublicKey;
+	public final fun getSignature ()[B
+}
+
+public final class de/appfussel/libsignal/NoSessionException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/PreKeyBundle {
+	public fun <init> (IILde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/SignedPublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;Lde/appfussel/libsignal/PublicPreKey;)V
+	public synthetic fun <init> (IILde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/SignedPublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;Lde/appfussel/libsignal/PublicPreKey;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (IILjava/lang/Integer;Lde/appfussel/libsignal/PublicKey;ILde/appfussel/libsignal/PublicKey;[BLde/appfussel/libsignal/IdentityKey;ILde/appfussel/libsignal/KEMPublicKey;[B)V
+	public final fun getDeviceId ()I
+	public final fun getIdentityKey ()Lde/appfussel/libsignal/IdentityKey;
+	public final fun getKyberPreKey ()Lde/appfussel/libsignal/KEMPublicKey;
+	public final fun getKyberPreKeyId ()I
+	public final fun getKyberPreKeySignature ()[B
+	public final fun getPreKey ()Lde/appfussel/libsignal/PublicKey;
+	public final fun getPreKeyId ()Ljava/lang/Integer;
+	public final fun getRegistrationId ()I
+	public final fun getSignedPreKey ()Lde/appfussel/libsignal/PublicKey;
+	public final fun getSignedPreKeyId ()I
+	public final fun getSignedPreKeySignature ()[B
+}
+
+public final class de/appfussel/libsignal/PreKeyRecord {
+	public static final field Companion Lde/appfussel/libsignal/PreKeyRecord$Companion;
+	public fun <init> (ILde/appfussel/libsignal/KeyPair;)V
+	public final fun getId ()I
+	public final fun getKeyPair ()Lde/appfussel/libsignal/KeyPair;
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/PreKeyRecord$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/PreKeyRecord;
+}
+
+public final class de/appfussel/libsignal/PreKeySignalMessage {
+	public static final field Companion Lde/appfussel/libsignal/PreKeySignalMessage$Companion;
+	public final fun getIdentityKey ()Lde/appfussel/libsignal/IdentityKey;
+	public final fun getPreKeyId ()Ljava/lang/Integer;
+	public final fun getRegistrationId ()I
+	public final fun getSignedPreKeyId ()I
+	public final fun getVersion ()I
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/PreKeySignalMessage$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/PreKeySignalMessage;
+}
+
+public abstract interface class de/appfussel/libsignal/PreKeyStore {
+	public abstract fun loadPreKey (I)Lde/appfussel/libsignal/PreKeyRecord;
+	public abstract fun removePreKey (I)V
+	public abstract fun storePreKey (ILde/appfussel/libsignal/PreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/PreKeyUpload {
+	public fun <init> (IILde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/SignedPublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;Ljava/util/List;)V
+	public final fun getDeviceId ()I
+	public final fun getIdentityKey ()Lde/appfussel/libsignal/IdentityKey;
+	public final fun getKyberPreKey ()Lde/appfussel/libsignal/KyberPublicPreKey;
+	public final fun getPreKeys ()Ljava/util/List;
+	public final fun getRegistrationId ()I
+	public final fun getSignedPreKey ()Lde/appfussel/libsignal/SignedPublicPreKey;
+	public final fun toBundle (Lde/appfussel/libsignal/PublicPreKey;)Lde/appfussel/libsignal/PreKeyBundle;
+	public static synthetic fun toBundle$default (Lde/appfussel/libsignal/PreKeyUpload;Lde/appfussel/libsignal/PublicPreKey;ILjava/lang/Object;)Lde/appfussel/libsignal/PreKeyBundle;
+}
+
+public final class de/appfussel/libsignal/PrivateKey {
+	public static final field Companion Lde/appfussel/libsignal/PrivateKey$Companion;
+	public final fun publicKey ()Lde/appfussel/libsignal/PublicKey;
+	public final fun serialize ()[B
+	public final fun sign ([B)[B
+}
+
+public final class de/appfussel/libsignal/PrivateKey$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/PrivateKey;
+	public final fun generate ()Lde/appfussel/libsignal/PrivateKey;
+}
+
+public final class de/appfussel/libsignal/ProtocolAddress {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun copy (Ljava/lang/String;I)Lde/appfussel/libsignal/ProtocolAddress;
+	public static synthetic fun copy$default (Lde/appfussel/libsignal/ProtocolAddress;Ljava/lang/String;IILjava/lang/Object;)Lde/appfussel/libsignal/ProtocolAddress;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeviceId ()I
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/appfussel/libsignal/ProtocolStore : de/appfussel/libsignal/IdentityKeyStore, de/appfussel/libsignal/KyberPreKeyStore, de/appfussel/libsignal/PreKeyStore, de/appfussel/libsignal/SenderKeyStore, de/appfussel/libsignal/SessionStore, de/appfussel/libsignal/SignedPreKeyStore {
+}
+
+public final class de/appfussel/libsignal/PublicKey {
+	public static final field Companion Lde/appfussel/libsignal/PublicKey$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serialize ()[B
+	public final fun verify ([B[B)Z
+}
+
+public final class de/appfussel/libsignal/PublicKey$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/PublicKey;
+}
+
+public final class de/appfussel/libsignal/PublicPreKey {
+	public fun <init> (ILde/appfussel/libsignal/PublicKey;)V
+	public final fun getId ()I
+	public final fun getPublicKey ()Lde/appfussel/libsignal/PublicKey;
+}
+
+public final class de/appfussel/libsignal/PublicPreKeysKt {
+	public static final fun toPublicPreKey (Lde/appfussel/libsignal/KyberPreKeyRecord;)Lde/appfussel/libsignal/KyberPublicPreKey;
+	public static final fun toPublicPreKey (Lde/appfussel/libsignal/PreKeyRecord;)Lde/appfussel/libsignal/PublicPreKey;
+	public static final fun toPublicPreKey (Lde/appfussel/libsignal/SignedPreKeyRecord;)Lde/appfussel/libsignal/SignedPublicPreKey;
+}
+
+public final class de/appfussel/libsignal/SenderKeyDistributionMessage {
+	public static final field Companion Lde/appfussel/libsignal/SenderKeyDistributionMessage$Companion;
+	public final fun getChainId ()I
+	public final fun getDistributionId ()Lkotlin/uuid/Uuid;
+	public final fun getIteration ()I
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/SenderKeyDistributionMessage$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/SenderKeyDistributionMessage;
+}
+
+public final class de/appfussel/libsignal/SenderKeyMessage {
+	public static final field Companion Lde/appfussel/libsignal/SenderKeyMessage$Companion;
+	public final fun getChainId ()I
+	public final fun getDistributionId ()Lkotlin/uuid/Uuid;
+	public final fun getIteration ()I
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/SenderKeyMessage$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/SenderKeyMessage;
+}
+
+public final class de/appfussel/libsignal/SenderKeyRecord {
+	public static final field Companion Lde/appfussel/libsignal/SenderKeyRecord$Companion;
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/SenderKeyRecord$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/SenderKeyRecord;
+}
+
+public abstract interface class de/appfussel/libsignal/SenderKeyStore {
+	public abstract fun loadSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;)Lde/appfussel/libsignal/SenderKeyRecord;
+	public abstract fun storeSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;Lde/appfussel/libsignal/SenderKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/SessionBuilder {
+	public fun <init> (Lde/appfussel/libsignal/ProtocolStore;Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/ProtocolAddress;)V
+	public final fun process (Lde/appfussel/libsignal/PreKeyBundle;J)V
+	public static synthetic fun process$default (Lde/appfussel/libsignal/SessionBuilder;Lde/appfussel/libsignal/PreKeyBundle;JILjava/lang/Object;)V
+}
+
+public final class de/appfussel/libsignal/SessionCipher {
+	public fun <init> (Lde/appfussel/libsignal/ProtocolStore;Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/ProtocolAddress;)V
+	public final fun decrypt (Lde/appfussel/libsignal/PreKeySignalMessage;)[B
+	public final fun decrypt (Lde/appfussel/libsignal/SignalMessage;)[B
+	public final fun encrypt ([BJ)Lde/appfussel/libsignal/CiphertextMessage;
+	public static synthetic fun encrypt$default (Lde/appfussel/libsignal/SessionCipher;[BJILjava/lang/Object;)Lde/appfussel/libsignal/CiphertextMessage;
+}
+
+public final class de/appfussel/libsignal/SessionRecord {
+	public static final field Companion Lde/appfussel/libsignal/SessionRecord$Companion;
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/SessionRecord$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/SessionRecord;
+}
+
+public abstract interface class de/appfussel/libsignal/SessionStore {
+	public abstract fun loadSession (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/SessionRecord;
+	public abstract fun storeSession (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SessionRecord;)V
+}
+
+public class de/appfussel/libsignal/SignalException : java/lang/Exception {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/SignalMessage {
+	public static final field Companion Lde/appfussel/libsignal/SignalMessage$Companion;
+	public final fun getCounter ()I
+	public final fun getVersion ()I
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/SignalMessage$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/SignalMessage;
+}
+
+public final class de/appfussel/libsignal/SignedPreKeyRecord {
+	public static final field Companion Lde/appfussel/libsignal/SignedPreKeyRecord$Companion;
+	public fun <init> (IJLde/appfussel/libsignal/KeyPair;[B)V
+	public final fun getId ()I
+	public final fun getKeyPair ()Lde/appfussel/libsignal/KeyPair;
+	public final fun getSignature ()[B
+	public final fun getTimestamp ()J
+	public final fun serialize ()[B
+}
+
+public final class de/appfussel/libsignal/SignedPreKeyRecord$Companion {
+	public final fun deserialize ([B)Lde/appfussel/libsignal/SignedPreKeyRecord;
+}
+
+public abstract interface class de/appfussel/libsignal/SignedPreKeyStore {
+	public abstract fun loadSignedPreKey (I)Lde/appfussel/libsignal/SignedPreKeyRecord;
+	public abstract fun storeSignedPreKey (ILde/appfussel/libsignal/SignedPreKeyRecord;)V
+}
+
+public final class de/appfussel/libsignal/SignedPublicPreKey {
+	public fun <init> (ILde/appfussel/libsignal/PublicKey;[B)V
+	public final fun getId ()I
+	public final fun getPublicKey ()Lde/appfussel/libsignal/PublicKey;
+	public final fun getSignature ()[B
+}
+
+public final class de/appfussel/libsignal/UntrustedIdentityException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+

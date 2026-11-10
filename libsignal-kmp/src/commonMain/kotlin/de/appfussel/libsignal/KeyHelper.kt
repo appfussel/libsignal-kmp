@@ -1,0 +1,93 @@
+package de.appfussel.libsignal
+
+import kotlin.random.Random
+
+public object KeyHelper {
+
+    // pre key ids are only 24 bit
+    public const val MAX_PRE_KEY_ID: Int = 0xFFFFFF
+
+    public fun generateIdentityKeyPair(): IdentityKeyPair {
+        return IdentityKeyPair.generate()
+    }
+
+    public fun generateRegistrationId(): Int {
+        // between 1 and 16380 like in the official libsignal
+        return Random.nextInt(1, 16381)
+    }
+
+    public fun generatePreKeys(start: Int, count: Int): List<PreKeyRecord> {
+        if (start < 1 || start > MAX_PRE_KEY_ID) {
+            throw IllegalArgumentException("start must be between 1 and $MAX_PRE_KEY_ID")
+        }
+        if (count < 0) {
+            throw IllegalArgumentException("count must not be negative")
+        }
+
+        val result = mutableListOf<PreKeyRecord>()
+        for (i in 0 until count) {
+            // start again at 1 when we reach the max id
+            val id = (start - 1 + i) % MAX_PRE_KEY_ID + 1
+            result.add(PreKeyRecord(id, KeyPair.generate()))
+        }
+        return result
+    }
+
+    public fun generateSignedPreKey(
+        identityKeyPair: IdentityKeyPair,
+        id: Int,
+        timestamp: Long = currentTimeMillis()
+    ): SignedPreKeyRecord {
+        val keyPair = KeyPair.generate()
+        val signature = identityKeyPair.privateKey.sign(keyPair.publicKey.serialize())
+        return SignedPreKeyRecord(id, timestamp, keyPair, signature)
+    }
+
+    public fun generateKyberPreKey(
+        identityKeyPair: IdentityKeyPair,
+        id: Int,
+        timestamp: Long = currentTimeMillis()
+    ): KyberPreKeyRecord {
+        val keyPair = KEMKeyPair.generate()
+        val signature = identityKeyPair.privateKey.sign(keyPair.publicKey.serialize())
+        return KyberPreKeyRecord(id, timestamp, keyPair, signature)
+    }
+
+    /**
+     * Creates all pre keys for the identity in the store, saves them in the store and
+     * returns the public parts which can be uploaded to the server.
+     */
+    public fun generatePreKeyUpload(
+        store: ProtocolStore,
+        deviceId: Int,
+        signedPreKeyId: Int,
+        kyberPreKeyId: Int,
+        preKeyStart: Int,
+        preKeyCount: Int,
+        timestamp: Long = currentTimeMillis()
+    ): PreKeyUpload {
+        val identityKeyPair = store.getIdentityKeyPair()
+
+        val signedPreKey = generateSignedPreKey(identityKeyPair, signedPreKeyId, timestamp)
+        store.storeSignedPreKey(signedPreKey.id, signedPreKey)
+
+        val kyberPreKey = generateKyberPreKey(identityKeyPair, kyberPreKeyId, timestamp)
+        store.storeKyberPreKey(kyberPreKey.id, kyberPreKey)
+
+        val preKeys = generatePreKeys(preKeyStart, preKeyCount)
+        val publicPreKeys = mutableListOf<PublicPreKey>()
+        for (preKey in preKeys) {
+            store.storePreKey(preKey.id, preKey)
+            publicPreKeys.add(preKey.toPublicPreKey())
+        }
+
+        return PreKeyUpload(
+            registrationId = store.getLocalRegistrationId(),
+            deviceId = deviceId,
+            identityKey = identityKeyPair.identityKey,
+            signedPreKey = signedPreKey.toPublicPreKey(),
+            kyberPreKey = kyberPreKey.toPublicPreKey(),
+            preKeys = publicPreKeys
+        )
+    }
+}

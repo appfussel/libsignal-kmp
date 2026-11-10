@@ -1,0 +1,165 @@
+package de.appfussel.libsignal
+
+import kotlin.uuid.Uuid
+
+// Stores that only keep everything in memory. Good for tests, but nothing is saved and they are not thread safe.
+// The records are saved as bytes so changing a loaded record doesn't change the stored one.
+
+// trusts an identity the first time and after that only if it didn't change
+public class InMemoryIdentityKeyStore(
+    private val identityKeyPair: IdentityKeyPair,
+    private val registrationId: Int
+) : IdentityKeyStore {
+
+    private val identities = HashMap<ProtocolAddress, IdentityKey>()
+
+    override fun getIdentityKeyPair(): IdentityKeyPair {
+        return identityKeyPair
+    }
+
+    override fun getLocalRegistrationId(): Int {
+        return registrationId
+    }
+
+    override fun saveIdentity(address: ProtocolAddress, identityKey: IdentityKey): IdentityChange {
+        val oldKey = identities[address]
+        identities[address] = identityKey
+
+        if (oldKey != null && oldKey != identityKey) {
+            return IdentityChange.REPLACED_EXISTING
+        }
+        return IdentityChange.NEW_OR_UNCHANGED
+    }
+
+    override fun isTrustedIdentity(address: ProtocolAddress, identityKey: IdentityKey, direction: Direction): Boolean {
+        val savedKey = identities[address]
+        if (savedKey == null) {
+            return true
+        }
+        return savedKey == identityKey
+    }
+
+    override fun getIdentity(address: ProtocolAddress): IdentityKey? {
+        return identities[address]
+    }
+}
+
+public class InMemoryPreKeyStore : PreKeyStore {
+
+    private val records = HashMap<Int, ByteArray>()
+
+    override fun loadPreKey(id: Int): PreKeyRecord {
+        val bytes = records[id]
+        if (bytes == null) {
+            throw InvalidKeyIdException("No pre key with id $id")
+        }
+        return PreKeyRecord.deserialize(bytes)
+    }
+
+    override fun storePreKey(id: Int, record: PreKeyRecord) {
+        records[id] = record.serialize()
+    }
+
+    override fun removePreKey(id: Int) {
+        records.remove(id)
+    }
+
+    public fun containsPreKey(id: Int): Boolean {
+        return records.containsKey(id)
+    }
+}
+
+public class InMemorySignedPreKeyStore : SignedPreKeyStore {
+
+    private val records = HashMap<Int, ByteArray>()
+
+    override fun loadSignedPreKey(id: Int): SignedPreKeyRecord {
+        val bytes = records[id]
+        if (bytes == null) {
+            throw InvalidKeyIdException("No signed pre key with id $id")
+        }
+        return SignedPreKeyRecord.deserialize(bytes)
+    }
+
+    override fun storeSignedPreKey(id: Int, record: SignedPreKeyRecord) {
+        records[id] = record.serialize()
+    }
+}
+
+// Kyber keys are not deleted after use (last resort keys), we only remember that they were used
+public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
+
+    private val records = HashMap<Int, ByteArray>()
+    private val usedIds = HashSet<Int>()
+
+    override fun loadKyberPreKey(id: Int): KyberPreKeyRecord {
+        val bytes = records[id]
+        if (bytes == null) {
+            throw InvalidKeyIdException("No Kyber pre key with id $id")
+        }
+        return KyberPreKeyRecord.deserialize(bytes)
+    }
+
+    override fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord) {
+        records[id] = record.serialize()
+    }
+
+    override fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey) {
+        usedIds.add(id)
+    }
+
+    public fun isKyberPreKeyUsed(id: Int): Boolean {
+        return usedIds.contains(id)
+    }
+}
+
+public class InMemorySessionStore : SessionStore {
+
+    private val sessions = HashMap<ProtocolAddress, ByteArray>()
+
+    override fun loadSession(address: ProtocolAddress): SessionRecord? {
+        val bytes = sessions[address] ?: return null
+        return SessionRecord.deserialize(bytes)
+    }
+
+    override fun storeSession(address: ProtocolAddress, record: SessionRecord) {
+        sessions[address] = record.serialize()
+    }
+
+    public fun containsSession(address: ProtocolAddress): Boolean {
+        return sessions.containsKey(address)
+    }
+}
+
+public class InMemorySenderKeyStore : SenderKeyStore {
+
+    // key is sender + distributionId
+    private val records = HashMap<Pair<ProtocolAddress, Uuid>, ByteArray>()
+
+    override fun storeSenderKey(sender: ProtocolAddress, distributionId: Uuid, record: SenderKeyRecord) {
+        records[Pair(sender, distributionId)] = record.serialize()
+    }
+
+    override fun loadSenderKey(sender: ProtocolAddress, distributionId: Uuid): SenderKeyRecord? {
+        val bytes = records[Pair(sender, distributionId)] ?: return null
+        return SenderKeyRecord.deserialize(bytes)
+    }
+}
+
+// all the in memory stores together
+public class InMemoryProtocolStore(
+    identityKeyPair: IdentityKeyPair,
+    registrationId: Int,
+    public val identityKeyStore: InMemoryIdentityKeyStore = InMemoryIdentityKeyStore(identityKeyPair, registrationId),
+    public val preKeyStore: InMemoryPreKeyStore = InMemoryPreKeyStore(),
+    public val signedPreKeyStore: InMemorySignedPreKeyStore = InMemorySignedPreKeyStore(),
+    public val kyberPreKeyStore: InMemoryKyberPreKeyStore = InMemoryKyberPreKeyStore(),
+    public val sessionStore: InMemorySessionStore = InMemorySessionStore(),
+    public val senderKeyStore: InMemorySenderKeyStore = InMemorySenderKeyStore()
+) : ProtocolStore,
+    IdentityKeyStore by identityKeyStore,
+    PreKeyStore by preKeyStore,
+    SignedPreKeyStore by signedPreKeyStore,
+    KyberPreKeyStore by kyberPreKeyStore,
+    SessionStore by sessionStore,
+    SenderKeyStore by senderKeyStore

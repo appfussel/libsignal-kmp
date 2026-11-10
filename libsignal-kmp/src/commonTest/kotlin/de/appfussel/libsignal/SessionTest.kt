@@ -1,0 +1,213 @@
+package de.appfussel.libsignal
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+class SessionTest {
+
+    // one device with all its keys already in the store
+    class TestDevice(name: String) {
+        val address = ProtocolAddress(name, 1)
+        val identity = IdentityKeyPair.generate()
+        val registrationId = KeyHelper.generateRegistrationId()
+        val store = InMemoryProtocolStore(identity, registrationId)
+
+        val preKey = KeyHelper.generatePreKeys(1, 1)[0]
+        val signedPreKey = KeyHelper.generateSignedPreKey(identity, 2)
+        val kyberPreKey = KeyHelper.generateKyberPreKey(identity, 3)
+
+        init {
+            store.storePreKey(preKey.id, preKey)
+            store.storeSignedPreKey(signedPreKey.id, signedPreKey)
+            store.storeKyberPreKey(kyberPreKey.id, kyberPreKey)
+        }
+
+        fun getBundle(): PreKeyBundle {
+            return PreKeyBundle(
+                registrationId,
+                address.deviceId,
+                preKey.id,
+                preKey.keyPair.publicKey,
+                signedPreKey.id,
+                signedPreKey.keyPair.publicKey,
+                signedPreKey.signature,
+                identity.identityKey,
+                kyberPreKey.id,
+                kyberPreKey.keyPair.publicKey,
+                kyberPreKey.signature
+            )
+        }
+
+        fun getBundleWithoutPreKey(): PreKeyBundle {
+            return PreKeyBundle(
+                registrationId,
+                address.deviceId,
+                null,
+                null,
+                signedPreKey.id,
+                signedPreKey.keyPair.publicKey,
+                signedPreKey.signature,
+                identity.identityKey,
+                kyberPreKey.id,
+                kyberPreKey.keyPair.publicKey,
+                kyberPreKey.signature
+            )
+        }
+    }
+
+    val samus = TestDevice("samus")
+    val zelda = TestDevice("zelda")
+
+    fun send(from: TestDevice, to: TestDevice, text: String): CiphertextMessage {
+        val cipher = SessionCipher(from.store, to.address, from.address)
+        return cipher.encrypt(text.encodeToByteArray())
+    }
+
+    fun receive(receiver: TestDevice, sender: TestDevice, message: CiphertextMessage): String {
+        val cipher = SessionCipher(receiver.store, sender.address, receiver.address)
+        val bytes = message.serialize()
+
+        val plaintext: ByteArray
+        if (message.type == CiphertextMessageType.PREKEY) {
+            plaintext = cipher.decrypt(PreKeySignalMessage.deserialize(bytes))
+        } else if (message.type == CiphertextMessageType.WHISPER) {
+            plaintext = cipher.decrypt(SignalMessage.deserialize(bytes))
+        } else {
+            throw IllegalStateException("wrong message type " + message.type)
+        }
+        return plaintext.decodeToString()
+    }
+
+    fun startSession(from: TestDevice, to: TestDevice, bundle: PreKeyBundle) {
+        SessionBuilder(from.store, to.address, from.address).process(bundle)
+    }
+
+    @Test
+    fun testSendMessages() {
+        startSession(samus, zelda, zelda.getBundle())
+
+        val first = send(samus, zelda, "hello zelda")
+        assertEquals(CiphertextMessageType.PREKEY, first.type)
+        assertEquals("hello zelda", receive(zelda, samus, first))
+
+        val answer = send(zelda, samus, "hello samus")
+        assertEquals(CiphertextMessageType.WHISPER, answer.type)
+        assertEquals("hello samus", receive(samus, zelda, answer))
+
+        // some more back and forth
+        for (i in 0 until 5) {
+            assertEquals("samus $i", receive(zelda, samus, send(samus, zelda, "samus $i")))
+            assertEquals("zelda $i", receive(samus, zelda, send(zelda, samus, "zelda $i")))
+        }
+    }
+
+    @Test
+    fun testPreKeyGetsUsed() {
+        startSession(samus, zelda, zelda.getBundle())
+        receive(zelda, samus, send(samus, zelda, "hi"))
+
+        // one-time pre key has to be gone now
+        assertFalse(zelda.store.preKeyStore.containsPreKey(zelda.preKey.id))
+        assertTrue(zelda.store.kyberPreKeyStore.isKyberPreKeyUsed(zelda.kyberPreKey.id))
+        assertTrue(zelda.store.sessionStore.containsSession(samus.address))
+        assertEquals(samus.identity.identityKey, zelda.store.getIdentity(samus.address))
+    }
+
+    @Test
+    fun testWithoutOneTimePreKey() {
+        startSession(samus, zelda, zelda.getBundleWithoutPreKey())
+
+        assertEquals("no pre key", receive(zelda, samus, send(samus, zelda, "no pre key")))
+        assertTrue(zelda.store.preKeyStore.containsPreKey(zelda.preKey.id))
+    }
+
+    @Test
+    fun testNoSession() {
+        assertFailsWith<NoSessionException> {
+            send(samus, zelda, "test")
+        }
+    }
+
+    @Test
+    fun testWrongSignature() {
+        val bundle = zelda.getBundle()
+        // change one byte of the signature
+        bundle.signedPreKeySignature[0] = (bundle.signedPreKeySignature[0] + 1).toByte()
+
+        assertFailsWith<InvalidKeyException> {
+            startSession(samus, zelda, bundle)
+        }
+    }
+
+    @Test
+    fun testChangedIdentity() {
+        samus.store.saveIdentity(zelda.address, IdentityKeyPair.generate().identityKey)
+
+        assertFailsWith<UntrustedIdentityException> {
+            startSession(samus, zelda, zelda.getBundle())
+        }
+    }
+
+    @Test
+    fun testDuplicateMessage() {
+        startSession(samus, zelda, zelda.getBundle())
+        receive(zelda, samus, send(samus, zelda, "first"))
+        receive(samus, zelda, send(zelda, samus, "answer"))
+
+        val message = send(samus, zelda, "again")
+        receive(zelda, samus, message)
+
+        assertFailsWith<DuplicateMessageException> {
+            receive(zelda, samus, message)
+        }
+    }
+
+    @Test
+    fun testMissingPreKey() {
+        startSession(samus, zelda, zelda.getBundle())
+        val message = send(samus, zelda, "hi")
+        zelda.store.removePreKey(zelda.preKey.id)
+
+        assertFailsWith<InvalidKeyIdException> {
+            receive(zelda, samus, message)
+        }
+    }
+
+    @Test
+    fun testStoreExceptionComesThrough() {
+        val error = IllegalStateException("database not available")
+        val brokenStore = object : ProtocolStore by samus.store {
+            override fun loadSession(address: ProtocolAddress): SessionRecord? {
+                throw error
+            }
+        }
+
+        val thrown = assertFailsWith<IllegalStateException> {
+            SessionBuilder(brokenStore, zelda.address, samus.address).process(zelda.getBundle())
+        }
+        // has to be the same exception and not some wrapped one
+        assertSame(error, thrown)
+    }
+
+    @Test
+    fun testSessionRecordSerialize() {
+        startSession(samus, zelda, zelda.getBundle())
+        val record = samus.store.loadSession(zelda.address)!!
+
+        val copy = SessionRecord.deserialize(record.serialize())
+        assertContentEquals(record.serialize(), copy.serialize())
+    }
+
+    @Test
+    fun testInvalidBytes() {
+        val bytes = byteArrayOf(1, 2, 3)
+        assertFailsWith<InvalidMessageException> { PreKeySignalMessage.deserialize(bytes) }
+        assertFailsWith<InvalidMessageException> { SignalMessage.deserialize(bytes) }
+        assertFailsWith<InvalidSessionException> { SessionRecord.deserialize(bytes) }
+    }
+}

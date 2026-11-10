@@ -1,0 +1,165 @@
+# libsignal-kmp
+
+Kotlin Multiplatform wrapper around [libsignal](https://github.com/signalapp/libsignal) (the Signal Protocol library
+from Signal) for Android and JVM.
+
+I wrote this simply because there was no KMP version of libsignal yet. I'm also planning a few social apps
+with KMP that will need this kind of encryption, so it made sense to build it once as a library.
+It's still early, 1:1 chats and group chats work but the API might still change.
+
+Under the hood it uses the official Java libraries from Signal:
+- Android: `org.signal:libsignal-android`
+- JVM: `org.signal:libsignal-client`
+
+**No iOS support (for now):** I don't have any Apple devices to build or test on, and I'm not planning to buy
+any as long as I'd have to pay for them privately. So right now there is no iOS target.
+
+## Setup
+
+Right now there are only GitHub releases. Every release has a zip with a maven repo in it
+(`libsignal-kmp-<version>-maven-repo.zip`), unzip it somewhere and add it as repository.
+You also need the maven repo from Signal, they don't publish to maven central anymore:
+
+```kotlin
+repositories {
+    mavenCentral()
+    maven("https://build-artifacts.signal.org/libraries/maven/") {
+        content { includeGroup("org.signal") }
+    }
+    maven(uri("path/to/libsignal-kmp-maven-repo"))
+}
+
+dependencies {
+    implementation("de.appfussel:libsignal-kmp:<version>")
+}
+```
+
+For local testing `./gradlew :libsignal-kmp:publishToMavenLocal` + `mavenLocal()` also works.
+
+### Android
+
+libsignal-android needs some extra stuff in the app, otherwise the build fails or the APK gets huge:
+
+```kotlin
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    packaging {
+        resources {
+            // desktop libraries from libsignal-client, not needed on android
+            excludes += setOf("libsignal_jni*.so", "libsignal_jni*.dylib", "signal_jni*.dll")
+        }
+        jniLibs {
+            // only used for libsignal's own tests
+            excludes += "lib/*/libsignal_jni_testing.so"
+        }
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:<version>")
+}
+```
+
+Also: `libsignal_jni.so` is about 120 MB per ABI because of debug info. Gradle strips it to around 10 MB,
+but only if you have the NDK installed.
+
+## How to use
+
+### Stores
+
+libsignal saves everything in "stores" (`IdentityKeyStore`, `PreKeyStore`, `SignedPreKeyStore`, `KyberPreKeyStore`,
+`SessionStore`, `SenderKeyStore`, or all together as `ProtocolStore`). You have to implement them yourself,
+e.g. with a local database.
+
+Important: they get called in the middle of encrypting/decrypting, so don't do network calls in there.
+Also only the public keys should ever leave the device!
+
+For tests there is `InMemoryProtocolStore`, but that one forgets everything when the app closes.
+
+### Uploading keys
+
+Every device creates its keys once and uploads the public parts to the server:
+
+```kotlin
+val store = InMemoryProtocolStore(IdentityKeyPair.generate(), KeyHelper.generateRegistrationId())
+
+// saves the private keys in the store and returns the public ones
+val upload = KeyHelper.generatePreKeyUpload(store, deviceId = 1, signedPreKeyId = 1, kyberPreKeyId = 1, preKeyStart = 1, preKeyCount = 100)
+
+// upload.identityKey, upload.signedPreKey, upload.kyberPreKey and upload.preKeys -> server
+```
+
+The server should give out one of the one-time pre keys per request and delete it after that.
+
+### 1:1 chat
+
+```kotlin
+val samus = ProtocolAddress("samus", 1)
+val zelda = ProtocolAddress("zelda", 1)
+
+// samus gets zelda's keys from the server and starts the session
+SessionBuilder(samusStore, zelda, samus).process(
+    PreKeyBundle(registrationId, deviceId, identityKey, signedPreKey, kyberPreKey, preKey)
+)
+val message = SessionCipher(samusStore, zelda, samus).encrypt("Hi Zelda".encodeToByteArray())
+// send message.type and message.serialize() to zelda
+
+// zelda
+val text = when (type) {
+    CiphertextMessageType.PREKEY -> SessionCipher(zeldaStore, samus, zelda).decrypt(PreKeySignalMessage.deserialize(bytes))
+    CiphertextMessageType.WHISPER -> SessionCipher(zeldaStore, samus, zelda).decrypt(SignalMessage.deserialize(bytes))
+    else -> throw IllegalStateException("not a 1:1 message")
+}
+```
+
+### Group chat
+
+Groups work with sender keys. Every member creates a sender key for the group and sends it to the
+others with a normal 1:1 message. After that a group message only has to be encrypted once.
+
+```kotlin
+val groupId = Uuid.random()
+
+// samus, once per group
+val distribution = GroupSessionBuilder(samusStore).create(samus, groupId)
+// send distribution.serialize() to every member
+
+// zelda, after receiving it
+GroupSessionBuilder(zeldaStore).process(samus, SenderKeyDistributionMessage.deserialize(bytes))
+
+// samus sends something
+val message = GroupCipher(samusStore, samus).encrypt(groupId, "Hi all".encodeToByteArray())
+
+// zelda
+val text = GroupCipher(zeldaStore, samus).decrypt(message.serialize())
+```
+
+Watch out: libsignal doesn't know who is in a group. If someone gets removed, you need a new group id
+and new sender keys, otherwise they can still read the new messages.
+
+### Errors
+
+Everything that goes wrong is a `SignalException` (e.g. `UntrustedIdentityException`, `NoSessionException`,
+`DuplicateMessageException`, `InvalidMessageException`).
+
+## Building
+
+```
+./gradlew build
+```
+
+builds everything and runs the tests. If the public API changed, `./gradlew check` fails, then run
+`./gradlew apiDump`.
+
+New release: push a tag like `v0.1.0`, the GitHub action builds it and creates the release with the
+text from [CHANGELOG.md](CHANGELOG.md).
+
+Updating libsignal: change the version in `gradle/libs.versions.toml`. There are tests with messages from an older
+version (`MessageCompatibilityTest`, `GroupTest`), so if an update breaks old messages they fail.
+
+## License
+
+AGPL-3.0, because libsignal is AGPL too. See [LICENSE](LICENSE).
