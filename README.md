@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-android%20%7C%20jvm-lightgrey)
 ![libsignal](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fappfussel%2Flibsignal-kmp%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.libsignal&label=libsignal)
-![Kotlin](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fappfussel%2Flibsignal-kmp%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.kotlin&label=kotlin&logo=kotlin&color=7F52FF)
+![Kotlin](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fappfussel%2Flibsignal-kmp%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.kotlin&label=kotlin&logo=kotlin&logoColor=white&color=7F52FF)
 ![Android API](https://img.shields.io/badge/API-26%2B-brightgreen?logo=android)
 
 Kotlin Multiplatform wrapper around [libsignal](https://github.com/signalapp/libsignal) (the Signal Protocol library
