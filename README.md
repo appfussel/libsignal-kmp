@@ -16,9 +16,7 @@ any as long as I'd have to pay for them privately. So right now there is no iOS 
 
 ## Setup
 
-Right now there are only GitHub releases. Every release has a zip with a maven repo in it
-(`libsignal-kmp-<version>-maven-repo.zip`), unzip it somewhere and add it as repository.
-You also need the maven repo from Signal, they don't publish to maven central anymore:
+It's on Maven Central. You also need the maven repo from Signal, they don't publish to maven central anymore:
 
 ```kotlin
 repositories {
@@ -26,7 +24,6 @@ repositories {
     maven("https://build-artifacts.signal.org/libraries/maven/") {
         content { includeGroup("org.signal") }
     }
-    maven(uri("path/to/libsignal-kmp-maven-repo"))
 }
 
 dependencies {
@@ -173,8 +170,8 @@ Everything that goes wrong is a `SignalException` (e.g. `UntrustedIdentityExcept
 builds everything and runs the tests. If the public API changed, `./gradlew check` fails, then run
 `./gradlew apiDump`.
 
-New release: push a tag like `v0.1.0`, the GitHub action builds it and creates the release with the
-text from [CHANGELOG.md](CHANGELOG.md).
+New release: push a tag like `v0.1.0`, the GitHub action uploads it to Maven Central and creates the release
+with the text from [CHANGELOG.md](CHANGELOG.md).
 
 Updating libsignal: change the version in `gradle/libs.versions.toml`. There are tests with messages from an older
 version (`MessageCompatibilityTest`, `GroupTest`), so if an update breaks old messages they fail.

@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    name: GitHub release
+    name: Maven Central + GitHub release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,16 +22,20 @@ jobs:
       - name: Test
         run: ./gradlew :libsignal-kmp:check
 
-      - name: Publish to a local Maven repository
-        run: ./gradlew :libsignal-kmp:publishAllPublicationsToReleaseRepository -Pversion="${GITHUB_REF_NAME#v}"
+      # uploads to central.sonatype.com, it still has to be published there by hand
+      - name: Upload to Maven Central
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew :libsignal-kmp:publishToMavenCentral -Pversion="${GITHUB_REF_NAME#v}" --no-configuration-cache
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          archive="libsignal-kmp-$version-maven-repo.zip"
-          (cd libsignal-kmp/build/release-repo && zip -qr "$GITHUB_WORKSPACE/$archive" .)
 
           # take the notes for this version from the changelog
           awk -v version="$version" '
@@ -39,11 +43,26 @@ jobs:
             found { print }
           ' CHANGELOG.md > release-notes.md
 
+          # where to get it
+          cat >> release-notes.md <<EOF
+
+          ---
+
+          On [Maven Central](https://central.sonatype.com/artifact/de.appfussel/libsignal-kmp/$version)
+          (can take a bit until it shows up there):
+
+          \`\`\`kotlin
+          implementation("de.appfussel:libsignal-kmp:$version")
+          \`\`\`
+
+          Setup (Signal's maven repo, Android settings) is in the [README](https://github.com/appfussel/libsignal-kmp#setup).
+          EOF
+
           # 0.x = pre-release
           prerelease=""
           if [[ "$version" == 0.* ]]; then prerelease="--prerelease"; fi
 
-          gh release create "$GITHUB_REF_NAME" "$archive" \
+          gh release create "$GITHUB_REF_NAME" \
             --title "$version" \
             --notes-file release-notes.md \
             $prerelease

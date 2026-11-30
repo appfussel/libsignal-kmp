@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - safety numbers with `NumericFingerprintGenerator` (60 digits + scannable QR code part)
+- now on Maven Central, no more zip in the GitHub release
 
 ## 0.1.0
 

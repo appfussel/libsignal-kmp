@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.android.kmp.library)
     // api check, run "./gradlew apiDump" after changing the public api
     alias(libs.plugins.binary.compatibility.validator)
-    `maven-publish`
+    alias(libs.plugins.maven.publish)
 }
 
 group = "de.appfussel"
@@ -19,24 +19,37 @@ version = if (versionProperty != null && versionProperty != "unspecified") {
     "0.1.0-SNAPSHOT"
 }
 
-publishing {
-    repositories {
-        // local maven repo, gets zipped for the github release
-        maven {
-            name = "release"
-            url = uri(layout.buildDirectory.dir("release-repo"))
-        }
+mavenPublishing {
+    // false for now to check if everything works as intended
+    publishToMavenCentral(automaticRelease = false)
+
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
     }
-    publications.withType<MavenPublication>().configureEach {
-        pom {
-            name = "libsignal-kmp"
-            description = "Kotlin Multiplatform bindings for libsignal, the Signal Protocol implementation"
-            licenses {
-                license {
-                    name = "AGPL-3.0-only"
-                    url = "https://www.gnu.org/licenses/agpl-3.0.txt"
-                }
+
+    coordinates("de.appfussel", "libsignal-kmp", version.toString())
+
+    pom {
+        name = "libsignal-kmp"
+        description = "Kotlin Multiplatform bindings for libsignal, the Signal Protocol implementation"
+        url = "https://github.com/appfussel/libsignal-kmp"
+        licenses {
+            license {
+                name = "AGPL-3.0-only"
+                url = "https://www.gnu.org/licenses/agpl-3.0.txt"
             }
+        }
+        developers {
+            developer {
+                id = "webfussel"
+                name = "Fiona Urban"
+                url = "https://github.com/appfussel"
+            }
+        }
+        scm {
+            url = "https://github.com/appfussel/libsignal-kmp"
+            connection = "scm:git:https://github.com/appfussel/libsignal-kmp.git"
+            developerConnection = "scm:git:ssh://git@github.com/appfussel/libsignal-kmp.git"
         }
     }
 }
