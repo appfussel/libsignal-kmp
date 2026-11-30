@@ -16,3 +16,10 @@ public class UntrustedIdentityException(message: String?, cause: Throwable? = nu
 public class DuplicateMessageException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
 
 public class InvalidSessionException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
+
+// scanned safety number has another version than ours
+public class FingerprintVersionMismatchException(
+    public val theirVersion: Int,
+    public val ourVersion: Int,
+    cause: Throwable? = null
+) : SignalException("Fingerprint version $theirVersion, expected $ourVersion", cause)

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- safety numbers with `NumericFingerprintGenerator` (60 digits + scannable QR code part)
+
 ## 0.1.0
 
 First version, uses libsignal 0.106.0. Android + JVM.

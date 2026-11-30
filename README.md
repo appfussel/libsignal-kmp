@@ -140,6 +140,25 @@ val text = GroupCipher(zeldaStore, samus).decrypt(message.serialize())
 Watch out: libsignal doesn't know who is in a group. If someone gets removed, you need a new group id
 and new sender keys, otherwise they can still read the new messages.
 
+### Safety numbers
+
+To check that nobody is sitting in the middle, both sides can compare a safety number (same as in Signal).
+Use something stable as identifier, e.g. the user id:
+
+```kotlin
+val fingerprint = NumericFingerprintGenerator().createFor(
+    "samus".encodeToByteArray(), samusIdentityKey,
+    "zelda".encodeToByteArray(), zeldaIdentityKey
+)
+
+fingerprint.formattedText() // 60 digits, the same for samus and zelda
+
+// or as QR code: show fingerprint.serializeScannable(), the other side scans it and checks with
+fingerprint.compareScannable(scannedBytes)
+```
+
+If an identity key changes, the safety number changes too.
+
 ### Errors
 
 Everything that goes wrong is a `SignalException` (e.g. `UntrustedIdentityException`, `NoSessionException`,

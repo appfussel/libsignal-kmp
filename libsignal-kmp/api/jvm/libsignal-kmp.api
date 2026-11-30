@@ -33,6 +33,20 @@ public final class de/appfussel/libsignal/DuplicateMessageException : de/appfuss
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 
+public final class de/appfussel/libsignal/Fingerprint {
+	public final fun compareScannable ([B)Z
+	public final fun formattedText ()Ljava/lang/String;
+	public final fun getDisplayText ()Ljava/lang/String;
+	public final fun serializeScannable ()[B
+}
+
+public final class de/appfussel/libsignal/FingerprintVersionMismatchException : de/appfussel/libsignal/SignalException {
+	public fun <init> (IILjava/lang/Throwable;)V
+	public synthetic fun <init> (IILjava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOurVersion ()I
+	public final fun getTheirVersion ()I
+}
+
 public final class de/appfussel/libsignal/GroupCipher {
 	public fun <init> (Lde/appfussel/libsignal/SenderKeyStore;Lde/appfussel/libsignal/ProtocolAddress;)V
 	public final fun decrypt ([B)[B
@@ -264,6 +278,20 @@ public final class de/appfussel/libsignal/KyberPublicPreKey {
 public final class de/appfussel/libsignal/NoSessionException : de/appfussel/libsignal/SignalException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/appfussel/libsignal/NumericFingerprintGenerator {
+	public static final field Companion Lde/appfussel/libsignal/NumericFingerprintGenerator$Companion;
+	public static final field DEFAULT_ITERATIONS I
+	public static final field DEFAULT_VERSION I
+	public fun <init> ()V
+	public fun <init> (I)V
+	public synthetic fun <init> (IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun createFor ([BLde/appfussel/libsignal/IdentityKey;[BLde/appfussel/libsignal/IdentityKey;I)Lde/appfussel/libsignal/Fingerprint;
+	public static synthetic fun createFor$default (Lde/appfussel/libsignal/NumericFingerprintGenerator;[BLde/appfussel/libsignal/IdentityKey;[BLde/appfussel/libsignal/IdentityKey;IILjava/lang/Object;)Lde/appfussel/libsignal/Fingerprint;
+}
+
+public final class de/appfussel/libsignal/NumericFingerprintGenerator$Companion {
 }
 
 public final class de/appfussel/libsignal/PreKeyBundle {
