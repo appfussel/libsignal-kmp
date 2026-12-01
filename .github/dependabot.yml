@@ -1,0 +1,29 @@
+version: 2
+
+# libsignal is only on Signal's own maven repo, without this dependabot can't find updates for it
+registries:
+  signal:
+    type: maven-repository
+    url: https://build-artifacts.signal.org/libraries/maven/
+
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    registries:
+      - signal
+    schedule:
+      interval: weekly
+    groups:
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.kotlinx*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
