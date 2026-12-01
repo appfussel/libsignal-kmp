@@ -184,6 +184,11 @@ with the text from [CHANGELOG.md](CHANGELOG.md).
 Updating libsignal: change the version in `gradle/libs.versions.toml`. There are tests with messages from an older
 version (`MessageCompatibilityTest`, `GroupTest`), so if an update breaks old messages they fail.
 
+## Support
+
+If you want to support my work, you can do that on [Steady](https://steady.page/de/appfussel)
+or [Patreon](https://www.patreon.com/cw/appfussel).
+
 ## License
 
 AGPL-3.0, because libsignal is AGPL too. See [LICENSE](LICENSE).
