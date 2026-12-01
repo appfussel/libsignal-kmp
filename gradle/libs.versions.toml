@@ -3,7 +3,7 @@ kotlin = "2.4.21"
 agp = "9.5.3"
 binary-compatibility-validator = "0.18.2"
 maven-publish = "0.37.0"
-libsignal = "0.106.0"
+libsignal = "0.108.7"
 
 [libraries]
 libsignal-client = { module = "org.signal:libsignal-client", version.ref = "libsignal" }
