@@ -11,7 +11,13 @@ public class InvalidKeyIdException(message: String?, cause: Throwable? = null) :
 
 public class NoSessionException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
 
-public class UntrustedIdentityException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
+// address and the new key we don't trust. the key is only known when it came with a bundle or a PREKEY message
+public class UntrustedIdentityException(
+    message: String?,
+    cause: Throwable? = null,
+    public val address: ProtocolAddress? = null,
+    public val identityKey: IdentityKey? = null
+) : SignalException(message, cause)
 
 public class DuplicateMessageException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
 

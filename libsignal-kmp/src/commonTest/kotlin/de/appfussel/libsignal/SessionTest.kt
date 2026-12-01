@@ -148,9 +148,25 @@ class SessionTest {
     fun testChangedIdentity() {
         samus.store.saveIdentity(zelda.address, IdentityKeyPair.generate().identityKey)
 
-        assertFailsWith<UntrustedIdentityException> {
+        val e = assertFailsWith<UntrustedIdentityException> {
             startSession(samus, zelda, zelda.getBundle())
         }
+        // the key from the bundle, not the one we had before
+        assertEquals(zelda.address, e.address)
+        assertEquals(zelda.identity.identityKey, e.identityKey)
+    }
+
+    @Test
+    fun testChangedIdentityOnReceive() {
+        zelda.store.saveIdentity(samus.address, IdentityKeyPair.generate().identityKey)
+        startSession(samus, zelda, zelda.getBundle())
+        val message = send(samus, zelda, "hi")
+
+        val e = assertFailsWith<UntrustedIdentityException> {
+            receive(zelda, samus, message)
+        }
+        assertEquals(samus.address, e.address)
+        assertEquals(samus.identity.identityKey, e.identityKey)
     }
 
     @Test
