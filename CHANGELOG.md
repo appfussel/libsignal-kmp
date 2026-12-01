@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- uses libsignal 0.108.7 (was 0.106.0)
+
 ## 0.2.0
 
 - safety numbers with `NumericFingerprintGenerator` (60 digits + scannable QR code part)
