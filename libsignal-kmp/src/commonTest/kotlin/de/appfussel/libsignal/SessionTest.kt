@@ -71,14 +71,16 @@ class SessionTest {
     fun receive(receiver: TestDevice, sender: TestDevice, message: CiphertextMessage): String {
         val cipher = SessionCipher(receiver.store, sender.address, receiver.address)
         val bytes = message.serialize()
-
-        val plaintext: ByteArray
-        if (message.type == CiphertextMessageType.PREKEY) {
-            plaintext = cipher.decrypt(PreKeySignalMessage.deserialize(bytes))
-        } else if (message.type == CiphertextMessageType.WHISPER) {
-            plaintext = cipher.decrypt(SignalMessage.deserialize(bytes))
-        } else {
-            throw IllegalStateException("wrong message type " + message.type)
+        val plaintext: ByteArray = when (message.type) {
+            CiphertextMessageType.PREKEY -> {
+                cipher.decrypt(PreKeySignalMessage.deserialize(bytes))
+            }
+            CiphertextMessageType.WHISPER -> {
+                cipher.decrypt(SignalMessage.deserialize(bytes))
+            }
+            else -> {
+                throw IllegalStateException("wrong message type " + message.type)
+            }
         }
         return plaintext.decodeToString()
     }
@@ -128,9 +130,10 @@ class SessionTest {
 
     @Test
     fun testNoSession() {
-        assertFailsWith<NoSessionException> {
+        val e = assertFailsWith<NoSessionException> {
             send(samus, zelda, "test")
         }
+        assertEquals(zelda.address, e.address)
     }
 
     @Test
@@ -148,9 +151,25 @@ class SessionTest {
     fun testChangedIdentity() {
         samus.store.saveIdentity(zelda.address, IdentityKeyPair.generate().identityKey)
 
-        assertFailsWith<UntrustedIdentityException> {
+        val e = assertFailsWith<UntrustedIdentityException> {
             startSession(samus, zelda, zelda.getBundle())
         }
+        // the key from the bundle, not the one we had before
+        assertEquals(zelda.address, e.address)
+        assertEquals(zelda.identity.identityKey, e.identityKey)
+    }
+
+    @Test
+    fun testChangedIdentityOnReceive() {
+        zelda.store.saveIdentity(samus.address, IdentityKeyPair.generate().identityKey)
+        startSession(samus, zelda, zelda.getBundle())
+        val message = send(samus, zelda, "hi")
+
+        val e = assertFailsWith<UntrustedIdentityException> {
+            receive(zelda, samus, message)
+        }
+        assertEquals(samus.address, e.address)
+        assertEquals(samus.identity.identityKey, e.identityKey)
     }
 
     @Test
@@ -173,9 +192,10 @@ class SessionTest {
         val message = send(samus, zelda, "hi")
         zelda.store.removePreKey(zelda.preKey.id)
 
-        assertFailsWith<InvalidKeyIdException> {
+        val e = assertFailsWith<InvalidKeyIdException> {
             receive(zelda, samus, message)
         }
+        assertEquals(zelda.preKey.id, e.keyId)
     }
 
     @Test

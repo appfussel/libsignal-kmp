@@ -6,12 +6,27 @@ public class InvalidKeyException(message: String?, cause: Throwable? = null) : S
 
 public class InvalidMessageException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
 
-// pre key doesn't exist (anymore)
-public class InvalidKeyIdException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
+// pre key doesn't exist (anymore). keyId is set when the store passes it
+public class InvalidKeyIdException(
+    message: String?,
+    cause: Throwable? = null,
+    public val keyId: Int? = null
+) : SignalException(message, cause)
 
-public class NoSessionException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
+// no session (1:1) or no sender key (groups) for address
+public class NoSessionException(
+    message: String?,
+    cause: Throwable? = null,
+    public val address: ProtocolAddress? = null
+) : SignalException(message, cause)
 
-public class UntrustedIdentityException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
+// address and the new key we don't trust. the key is only known when it came with a bundle or a PREKEY message
+public class UntrustedIdentityException(
+    message: String?,
+    cause: Throwable? = null,
+    public val address: ProtocolAddress? = null,
+    public val identityKey: IdentityKey? = null
+) : SignalException(message, cause)
 
 public class DuplicateMessageException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
 

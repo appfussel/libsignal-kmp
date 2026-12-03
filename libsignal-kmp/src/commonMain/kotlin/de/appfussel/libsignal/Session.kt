@@ -13,7 +13,11 @@ public class SessionBuilder(
     private val localAddress: ProtocolAddress
 ) {
     public fun process(bundle: PreKeyBundle, nowMillis: Long = currentTimeMillis()) {
-        processPreKeyBundle(bundle, remoteAddress, localAddress, store, nowMillis)
+        try {
+            processPreKeyBundle(bundle, remoteAddress, localAddress, store, nowMillis)
+        } catch (e: UntrustedIdentityException) {
+            throw withDetails(e, remoteAddress, bundle.identityKey)
+        }
     }
 }
 
@@ -23,18 +27,43 @@ public class SessionCipher(
     private val localAddress: ProtocolAddress
 ) {
     public fun encrypt(plaintext: ByteArray, nowMillis: Long = currentTimeMillis()): CiphertextMessage {
-        return encryptMessage(plaintext, remoteAddress, localAddress, store, nowMillis)
+        try {
+            return encryptMessage(plaintext, remoteAddress, localAddress, store, nowMillis)
+        } catch (e: UntrustedIdentityException) {
+            throw withDetails(e, remoteAddress, null)
+        } catch (e: NoSessionException) {
+            throw NoSessionException(e.message, e.cause, remoteAddress)
+        }
     }
 
     // for PREKEY messages, this also creates the session on our side
     public fun decrypt(message: PreKeySignalMessage): ByteArray {
-        return decryptPreKeyMessage(message, remoteAddress, localAddress, store)
+        try {
+            return decryptPreKeyMessage(message, remoteAddress, localAddress, store)
+        } catch (e: UntrustedIdentityException) {
+            throw withDetails(e, remoteAddress, message.identityKey)
+        }
     }
 
     // for WHISPER messages
     public fun decrypt(message: SignalMessage): ByteArray {
-        return decryptMessage(message, remoteAddress, localAddress, store)
+        try {
+            return decryptMessage(message, remoteAddress, localAddress, store)
+        } catch (e: UntrustedIdentityException) {
+            throw withDetails(e, remoteAddress, null)
+        } catch (e: NoSessionException) {
+            throw NoSessionException(e.message, e.cause, remoteAddress)
+        }
     }
+}
+
+// libsignal only tells us the name, but here we know the whole address (and sometimes the key)
+private fun withDetails(
+    e: UntrustedIdentityException,
+    address: ProtocolAddress,
+    identityKey: IdentityKey?
+): UntrustedIdentityException {
+    return UntrustedIdentityException(e.message, e.cause, address, identityKey)
 }
 
 @OptIn(ExperimentalTime::class)

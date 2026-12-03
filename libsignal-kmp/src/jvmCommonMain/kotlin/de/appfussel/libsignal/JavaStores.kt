@@ -62,10 +62,7 @@ internal class JavaIdentityKeyStoreAdapter(private val store: IdentityKeyStore) 
     }
 
     override fun getIdentity(address: SignalProtocolAddress): JavaIdentityKey? {
-        val identityKey = store.getIdentity(address.toCommon())
-        if (identityKey == null) {
-            return null
-        }
+        val identityKey = store.getIdentity(address.toCommon()) ?: return null
         return JavaIdentityKey(identityKey.publicKey.delegate)
     }
 }

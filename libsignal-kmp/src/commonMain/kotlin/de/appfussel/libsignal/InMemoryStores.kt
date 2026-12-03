@@ -32,10 +32,7 @@ public class InMemoryIdentityKeyStore(
     }
 
     override fun isTrustedIdentity(address: ProtocolAddress, identityKey: IdentityKey, direction: Direction): Boolean {
-        val savedKey = identities[address]
-        if (savedKey == null) {
-            return true
-        }
+        val savedKey = identities[address] ?: return true
         return savedKey == identityKey
     }
 
@@ -49,10 +46,7 @@ public class InMemoryPreKeyStore : PreKeyStore {
     private val records = HashMap<Int, ByteArray>()
 
     override fun loadPreKey(id: Int): PreKeyRecord {
-        val bytes = records[id]
-        if (bytes == null) {
-            throw InvalidKeyIdException("No pre key with id $id")
-        }
+        val bytes = records[id] ?: throw InvalidKeyIdException("No pre key with id $id", null, id)
         return PreKeyRecord.deserialize(bytes)
     }
 
@@ -74,10 +68,7 @@ public class InMemorySignedPreKeyStore : SignedPreKeyStore {
     private val records = HashMap<Int, ByteArray>()
 
     override fun loadSignedPreKey(id: Int): SignedPreKeyRecord {
-        val bytes = records[id]
-        if (bytes == null) {
-            throw InvalidKeyIdException("No signed pre key with id $id")
-        }
+        val bytes = records[id] ?: throw InvalidKeyIdException("No signed pre key with id $id", null, id)
         return SignedPreKeyRecord.deserialize(bytes)
     }
 
@@ -93,10 +84,7 @@ public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
     private val usedIds = HashSet<Int>()
 
     override fun loadKyberPreKey(id: Int): KyberPreKeyRecord {
-        val bytes = records[id]
-        if (bytes == null) {
-            throw InvalidKeyIdException("No Kyber pre key with id $id")
-        }
+        val bytes = records[id] ?: throw InvalidKeyIdException("No Kyber pre key with id $id", null, id)
         return KyberPreKeyRecord.deserialize(bytes)
     }
 

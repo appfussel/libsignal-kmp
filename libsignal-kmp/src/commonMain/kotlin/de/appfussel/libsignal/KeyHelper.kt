@@ -17,7 +17,7 @@ public object KeyHelper {
     }
 
     public fun generatePreKeys(start: Int, count: Int): List<PreKeyRecord> {
-        if (start < 1 || start > MAX_PRE_KEY_ID) {
+        if (start !in 1..MAX_PRE_KEY_ID) {
             throw IllegalArgumentException("start must be between 1 and $MAX_PRE_KEY_ID")
         }
         if (count < 0) {

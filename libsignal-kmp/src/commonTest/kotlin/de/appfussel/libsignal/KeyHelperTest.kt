@@ -11,7 +11,7 @@ class KeyHelperTest {
     fun testRegistrationId() {
         for (i in 0 until 1000) {
             val id = KeyHelper.generateRegistrationId()
-            assertTrue(id >= 1 && id <= 16380)
+            assertTrue(id in 1..16380)
         }
     }
 

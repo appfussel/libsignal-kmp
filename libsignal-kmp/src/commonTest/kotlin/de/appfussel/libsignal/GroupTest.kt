@@ -94,9 +94,10 @@ class GroupTest {
         sendSamusKeyTo(groupId, listOf(zeldaStore))
         val message = samusSends(groupId, "only for zelda")
 
-        assertFailsWith<NoSessionException> {
+        val e = assertFailsWith<NoSessionException> {
             receiveFromSamus(peachStore, message)
         }
+        assertEquals(samus, e.address)
     }
 
     @Test
@@ -144,7 +145,7 @@ class GroupTest {
         GroupSessionBuilder(store).create(samus, id)
         GroupCipher(store, samus).encrypt(id, byteArrayOf(1))
 
-        assertTrue(ids.size > 0)
+        assertTrue(ids.isNotEmpty())
         for (storedId in ids) {
             assertEquals(id, storedId)
         }
