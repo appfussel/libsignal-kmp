@@ -71,14 +71,16 @@ class SessionTest {
     fun receive(receiver: TestDevice, sender: TestDevice, message: CiphertextMessage): String {
         val cipher = SessionCipher(receiver.store, sender.address, receiver.address)
         val bytes = message.serialize()
-
-        val plaintext: ByteArray
-        if (message.type == CiphertextMessageType.PREKEY) {
-            plaintext = cipher.decrypt(PreKeySignalMessage.deserialize(bytes))
-        } else if (message.type == CiphertextMessageType.WHISPER) {
-            plaintext = cipher.decrypt(SignalMessage.deserialize(bytes))
-        } else {
-            throw IllegalStateException("wrong message type " + message.type)
+        val plaintext: ByteArray = when (message.type) {
+            CiphertextMessageType.PREKEY -> {
+                cipher.decrypt(PreKeySignalMessage.deserialize(bytes))
+            }
+            CiphertextMessageType.WHISPER -> {
+                cipher.decrypt(SignalMessage.deserialize(bytes))
+            }
+            else -> {
+                throw IllegalStateException("wrong message type " + message.type)
+            }
         }
         return plaintext.decodeToString()
     }

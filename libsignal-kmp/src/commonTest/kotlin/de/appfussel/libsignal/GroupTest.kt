@@ -145,7 +145,7 @@ class GroupTest {
         GroupSessionBuilder(store).create(samus, id)
         GroupCipher(store, samus).encrypt(id, byteArrayOf(1))
 
-        assertTrue(ids.size > 0)
+        assertTrue(ids.isNotEmpty())
         for (storedId in ids) {
             assertEquals(id, storedId)
         }

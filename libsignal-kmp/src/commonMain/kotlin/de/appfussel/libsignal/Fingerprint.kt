@@ -51,12 +51,12 @@ public expect class Fingerprint {
 
 internal fun formatFingerprint(displayText: String): String {
     var result = ""
-    for (i in 0 until displayText.length step 5) {
+    for (i in displayText.indices step 5) {
         if (i > 0) {
-            if (i % 20 == 0) {
-                result += "\n"
+            result += if (i % 20 == 0) {
+                "\n"
             } else {
-                result += " "
+                " "
             }
         }
         result += displayText.substring(i, minOf(i + 5, displayText.length))
