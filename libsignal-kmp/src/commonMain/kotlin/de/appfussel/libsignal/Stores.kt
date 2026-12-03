@@ -39,9 +39,17 @@ public interface KyberPreKeyStore {
     public fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey)
 }
 
+// libsignal only uses load and store, the rest is for you (e.g. dropping a broken session
+// or finding out which devices of someone you already have a session with)
 public interface SessionStore {
     public fun loadSession(address: ProtocolAddress): SessionRecord?
     public fun storeSession(address: ProtocolAddress, record: SessionRecord)
+    public fun containsSession(address: ProtocolAddress): Boolean
+    public fun deleteSession(address: ProtocolAddress)
+    // all devices of name
+    public fun deleteAllSessions(name: String)
+    // device ids of name that have a session, all of them (not only the "sub devices" like in libsignal)
+    public fun getDeviceIds(name: String): List<Int>
 }
 
 public interface SenderKeyStore {
