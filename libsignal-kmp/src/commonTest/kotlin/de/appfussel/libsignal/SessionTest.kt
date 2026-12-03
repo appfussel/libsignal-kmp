@@ -128,9 +128,10 @@ class SessionTest {
 
     @Test
     fun testNoSession() {
-        assertFailsWith<NoSessionException> {
+        val e = assertFailsWith<NoSessionException> {
             send(samus, zelda, "test")
         }
+        assertEquals(zelda.address, e.address)
     }
 
     @Test
@@ -189,9 +190,10 @@ class SessionTest {
         val message = send(samus, zelda, "hi")
         zelda.store.removePreKey(zelda.preKey.id)
 
-        assertFailsWith<InvalidKeyIdException> {
+        val e = assertFailsWith<InvalidKeyIdException> {
             receive(zelda, samus, message)
         }
+        assertEquals(zelda.preKey.id, e.keyId)
     }
 
     @Test

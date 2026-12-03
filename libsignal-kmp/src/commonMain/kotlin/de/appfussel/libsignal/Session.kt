@@ -31,6 +31,8 @@ public class SessionCipher(
             return encryptMessage(plaintext, remoteAddress, localAddress, store, nowMillis)
         } catch (e: UntrustedIdentityException) {
             throw withDetails(e, remoteAddress, null)
+        } catch (e: NoSessionException) {
+            throw NoSessionException(e.message, e.cause, remoteAddress)
         }
     }
 
@@ -49,6 +51,8 @@ public class SessionCipher(
             return decryptMessage(message, remoteAddress, localAddress, store)
         } catch (e: UntrustedIdentityException) {
             throw withDetails(e, remoteAddress, null)
+        } catch (e: NoSessionException) {
+            throw NoSessionException(e.message, e.cause, remoteAddress)
         }
     }
 }

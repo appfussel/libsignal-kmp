@@ -51,7 +51,7 @@ public class InMemoryPreKeyStore : PreKeyStore {
     override fun loadPreKey(id: Int): PreKeyRecord {
         val bytes = records[id]
         if (bytes == null) {
-            throw InvalidKeyIdException("No pre key with id $id")
+            throw InvalidKeyIdException("No pre key with id $id", null, id)
         }
         return PreKeyRecord.deserialize(bytes)
     }
@@ -76,7 +76,7 @@ public class InMemorySignedPreKeyStore : SignedPreKeyStore {
     override fun loadSignedPreKey(id: Int): SignedPreKeyRecord {
         val bytes = records[id]
         if (bytes == null) {
-            throw InvalidKeyIdException("No signed pre key with id $id")
+            throw InvalidKeyIdException("No signed pre key with id $id", null, id)
         }
         return SignedPreKeyRecord.deserialize(bytes)
     }
@@ -95,7 +95,7 @@ public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
     override fun loadKyberPreKey(id: Int): KyberPreKeyRecord {
         val bytes = records[id]
         if (bytes == null) {
-            throw InvalidKeyIdException("No Kyber pre key with id $id")
+            throw InvalidKeyIdException("No Kyber pre key with id $id", null, id)
         }
         return KyberPreKeyRecord.deserialize(bytes)
     }

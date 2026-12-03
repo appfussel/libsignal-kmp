@@ -20,11 +20,20 @@ public class GroupSessionBuilder(private val store: SenderKeyStore) {
 public class GroupCipher(private val store: SenderKeyStore, private val sender: ProtocolAddress) {
 
     public fun encrypt(distributionId: Uuid, plaintext: ByteArray): CiphertextMessage {
-        return groupEncrypt(sender, distributionId, plaintext, store)
+        try {
+            return groupEncrypt(sender, distributionId, plaintext, store)
+        } catch (e: NoSessionException) {
+            throw NoSessionException(e.message, e.cause, sender)
+        }
     }
 
+    // NoSessionException if the sender key of sender hasn't arrived yet
     public fun decrypt(message: ByteArray): ByteArray {
-        return groupDecrypt(sender, message, store)
+        try {
+            return groupDecrypt(sender, message, store)
+        } catch (e: NoSessionException) {
+            throw NoSessionException(e.message, e.cause, sender)
+        }
     }
 }
 

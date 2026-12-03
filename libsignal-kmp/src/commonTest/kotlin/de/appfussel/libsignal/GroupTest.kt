@@ -94,9 +94,10 @@ class GroupTest {
         sendSamusKeyTo(groupId, listOf(zeldaStore))
         val message = samusSends(groupId, "only for zelda")
 
-        assertFailsWith<NoSessionException> {
+        val e = assertFailsWith<NoSessionException> {
             receiveFromSamus(peachStore, message)
         }
+        assertEquals(samus, e.address)
     }
 
     @Test

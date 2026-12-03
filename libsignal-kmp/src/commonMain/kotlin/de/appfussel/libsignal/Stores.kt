@@ -19,7 +19,7 @@ public interface IdentityKeyStore {
 }
 
 public interface PreKeyStore {
-    // should throw InvalidKeyIdException if the id doesn't exist
+    // should throw InvalidKeyIdException (with the id) if it doesn't exist
     public fun loadPreKey(id: Int): PreKeyRecord
     public fun storePreKey(id: Int, record: PreKeyRecord)
     // gets called after the pre key was used, one-time pre keys must not be used again
@@ -27,13 +27,13 @@ public interface PreKeyStore {
 }
 
 public interface SignedPreKeyStore {
-    // should throw InvalidKeyIdException if the id doesn't exist
+    // should throw InvalidKeyIdException (with the id) if it doesn't exist
     public fun loadSignedPreKey(id: Int): SignedPreKeyRecord
     public fun storeSignedPreKey(id: Int, record: SignedPreKeyRecord)
 }
 
 public interface KyberPreKeyStore {
-    // should throw InvalidKeyIdException if the id doesn't exist
+    // should throw InvalidKeyIdException (with the id) if it doesn't exist
     public fun loadKyberPreKey(id: Int): KyberPreKeyRecord
     public fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord)
     public fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey)
