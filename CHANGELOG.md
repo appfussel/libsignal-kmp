@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.3.0
+## 0.3.0 (upcoming)
 
 - uses libsignal 0.108.7 (was 0.106.0)
+- better exceptions: `address` + `identityKey` in `UntrustedIdentityException`, `address` in
+  `NoSessionException`, `keyId` in `InvalidKeyIdException` (your own stores should pass the id)
 
 ## 0.2.0
 

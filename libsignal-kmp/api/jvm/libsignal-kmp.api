@@ -179,8 +179,9 @@ public final class de/appfussel/libsignal/InvalidKeyException : de/appfussel/lib
 }
 
 public final class de/appfussel/libsignal/InvalidKeyIdException : de/appfussel/libsignal/SignalException {
-	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKeyId ()Ljava/lang/Integer;
 }
 
 public final class de/appfussel/libsignal/InvalidMessageException : de/appfussel/libsignal/SignalException {
@@ -276,8 +277,9 @@ public final class de/appfussel/libsignal/KyberPublicPreKey {
 }
 
 public final class de/appfussel/libsignal/NoSessionException : de/appfussel/libsignal/SignalException {
-	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lde/appfussel/libsignal/ProtocolAddress;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lde/appfussel/libsignal/ProtocolAddress;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAddress ()Lde/appfussel/libsignal/ProtocolAddress;
 }
 
 public final class de/appfussel/libsignal/NumericFingerprintGenerator {
@@ -516,7 +518,9 @@ public final class de/appfussel/libsignal/SignedPublicPreKey {
 }
 
 public final class de/appfussel/libsignal/UntrustedIdentityException : de/appfussel/libsignal/SignalException {
-	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAddress ()Lde/appfussel/libsignal/ProtocolAddress;
+	public final fun getIdentityKey ()Lde/appfussel/libsignal/IdentityKey;
 }
 
