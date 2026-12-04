@@ -298,6 +298,25 @@ class SessionTest {
     }
 
     @Test
+    fun testArchiveCurrentState() {
+        startSession(samus, zelda, zelda.getBundle())
+        receive(zelda, samus, send(samus, zelda, "first"))
+        receive(samus, zelda, send(zelda, samus, "answer"))
+        val onTheWay = send(samus, zelda, "on the way")
+
+        val record = zelda.store.loadSession(samus.address)!!
+        record.archiveCurrentState()
+        assertFalse(record.hasCurrentState())
+        zelda.store.storeSession(samus.address, record)
+
+        assertFailsWith<NoSessionException> {
+            send(zelda, samus, "can't send")
+        }
+        // the old session can still decrypt it
+        assertEquals("on the way", receive(zelda, samus, onTheWay))
+    }
+
+    @Test
     fun testSessionRecordSerialize() {
         startSession(samus, zelda, zelda.getBundle())
         val record = samus.store.loadSession(zelda.address)!!

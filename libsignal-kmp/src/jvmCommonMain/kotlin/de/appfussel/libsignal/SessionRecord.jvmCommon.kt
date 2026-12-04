@@ -9,6 +9,10 @@ public actual class SessionRecord internal constructor(internal val delegate: Ja
         return delegate.hasSenderChain(Instant.ofEpochMilli(nowMillis))
     }
 
+    public actual fun archiveCurrentState() {
+        delegate.archiveCurrentState()
+    }
+
     public actual fun serialize(): ByteArray {
         return delegate.serialize()
     }
