@@ -109,6 +109,30 @@ class SessionTest {
     }
 
     @Test
+    fun testDecryptByType() {
+        startSession(samus, zelda, zelda.getBundle())
+        val zeldaCipher = SessionCipher(zelda.store, samus.address, zelda.address)
+        val samusCipher = SessionCipher(samus.store, zelda.address, samus.address)
+
+        val first = send(samus, zelda, "prekey")
+        assertEquals("prekey", zeldaCipher.decrypt(first.type, first.serialize()).decodeToString())
+
+        val answer = send(zelda, samus, "whisper")
+        assertEquals("whisper", samusCipher.decrypt(answer.type, answer.serialize()).decodeToString())
+    }
+
+    @Test
+    fun testDecryptWrongType() {
+        startSession(samus, zelda, zelda.getBundle())
+        val message = send(samus, zelda, "hi")
+        val cipher = SessionCipher(zelda.store, samus.address, zelda.address)
+
+        assertFailsWith<InvalidMessageException> {
+            cipher.decrypt(CiphertextMessageType.SENDER_KEY, message.serialize())
+        }
+    }
+
+    @Test
     fun testPreKeyGetsUsed() {
         startSession(samus, zelda, zelda.getBundle())
         receive(zelda, samus, send(samus, zelda, "hi"))
