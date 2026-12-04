@@ -288,6 +288,62 @@ class SessionTest {
     }
 
     @Test
+    fun testHasCurrentState() {
+        startSession(samus, zelda, zelda.getBundle())
+        val record = samus.store.loadSession(zelda.address)!!
+        assertTrue(record.hasCurrentState())
+
+        // still there after a round trip through bytes
+        assertTrue(SessionRecord.deserialize(record.serialize()).hasCurrentState())
+    }
+
+    @Test
+    fun testArchiveCurrentState() {
+        startSession(samus, zelda, zelda.getBundle())
+        receive(zelda, samus, send(samus, zelda, "first"))
+        receive(samus, zelda, send(zelda, samus, "answer"))
+        val onTheWay = send(samus, zelda, "on the way")
+
+        val record = zelda.store.loadSession(samus.address)!!
+        record.archiveCurrentState()
+        assertFalse(record.hasCurrentState())
+        zelda.store.storeSession(samus.address, record)
+
+        assertFailsWith<NoSessionException> {
+            send(zelda, samus, "can't send")
+        }
+        // the old session can still decrypt it
+        assertEquals("on the way", receive(zelda, samus, onTheWay))
+    }
+
+    @Test
+    fun testSimultaneousStart() {
+        // both fetch the bundle of the other one before any message arrived
+        startSession(samus, zelda, zelda.getBundle())
+        startSession(zelda, samus, samus.getBundle())
+
+        val fromSamus = send(samus, zelda, "hi from samus")
+        val fromZelda = send(zelda, samus, "hi from zelda")
+        assertEquals(CiphertextMessageType.PREKEY, fromSamus.type)
+        assertEquals(CiphertextMessageType.PREKEY, fromZelda.type)
+
+        assertEquals("hi from samus", receive(zelda, samus, fromSamus))
+        assertEquals("hi from zelda", receive(samus, zelda, fromZelda))
+
+        // now they each use a different session, but it has to work anyway
+        assertEquals("samus again", receive(zelda, samus, send(samus, zelda, "samus again")))
+        assertEquals("zelda again", receive(samus, zelda, send(zelda, samus, "zelda again")))
+
+        // and keep working after that
+        for (i in 0 until 3) {
+            assertEquals("samus $i", receive(zelda, samus, send(samus, zelda, "samus $i")))
+            assertEquals("zelda $i", receive(samus, zelda, send(zelda, samus, "zelda $i")))
+        }
+        assertTrue(samus.store.loadSession(zelda.address)!!.hasCurrentState())
+        assertTrue(zelda.store.loadSession(samus.address)!!.hasCurrentState())
+    }
+
+    @Test
     fun testSessionRecordSerialize() {
         startSession(samus, zelda, zelda.getBundle())
         val record = samus.store.loadSession(zelda.address)!!
