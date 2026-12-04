@@ -129,6 +129,10 @@ public final class de/appfussel/libsignal/InMemoryPreKeyStore : de/appfussel/lib
 public final class de/appfussel/libsignal/InMemoryProtocolStore : de/appfussel/libsignal/IdentityKeyStore, de/appfussel/libsignal/KyberPreKeyStore, de/appfussel/libsignal/PreKeyStore, de/appfussel/libsignal/ProtocolStore, de/appfussel/libsignal/SenderKeyStore, de/appfussel/libsignal/SessionStore, de/appfussel/libsignal/SignedPreKeyStore {
 	public fun <init> (Lde/appfussel/libsignal/IdentityKeyPair;ILde/appfussel/libsignal/InMemoryIdentityKeyStore;Lde/appfussel/libsignal/InMemoryPreKeyStore;Lde/appfussel/libsignal/InMemorySignedPreKeyStore;Lde/appfussel/libsignal/InMemoryKyberPreKeyStore;Lde/appfussel/libsignal/InMemorySessionStore;Lde/appfussel/libsignal/InMemorySenderKeyStore;)V
 	public synthetic fun <init> (Lde/appfussel/libsignal/IdentityKeyPair;ILde/appfussel/libsignal/InMemoryIdentityKeyStore;Lde/appfussel/libsignal/InMemoryPreKeyStore;Lde/appfussel/libsignal/InMemorySignedPreKeyStore;Lde/appfussel/libsignal/InMemoryKyberPreKeyStore;Lde/appfussel/libsignal/InMemorySessionStore;Lde/appfussel/libsignal/InMemorySenderKeyStore;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun containsSession (Lde/appfussel/libsignal/ProtocolAddress;)Z
+	public fun deleteAllSessions (Ljava/lang/String;)V
+	public fun deleteSession (Lde/appfussel/libsignal/ProtocolAddress;)V
+	public fun getDeviceIds (Ljava/lang/String;)Ljava/util/List;
 	public fun getIdentity (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/IdentityKey;
 	public fun getIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
 	public final fun getIdentityKeyStore ()Lde/appfussel/libsignal/InMemoryIdentityKeyStore;
@@ -162,7 +166,10 @@ public final class de/appfussel/libsignal/InMemorySenderKeyStore : de/appfussel/
 
 public final class de/appfussel/libsignal/InMemorySessionStore : de/appfussel/libsignal/SessionStore {
 	public fun <init> ()V
-	public final fun containsSession (Lde/appfussel/libsignal/ProtocolAddress;)Z
+	public fun containsSession (Lde/appfussel/libsignal/ProtocolAddress;)Z
+	public fun deleteAllSessions (Ljava/lang/String;)V
+	public fun deleteSession (Lde/appfussel/libsignal/ProtocolAddress;)V
+	public fun getDeviceIds (Ljava/lang/String;)Ljava/util/List;
 	public fun loadSession (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/SessionRecord;
 	public fun storeSession (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SessionRecord;)V
 }
@@ -455,6 +462,7 @@ public final class de/appfussel/libsignal/SessionBuilder {
 
 public final class de/appfussel/libsignal/SessionCipher {
 	public fun <init> (Lde/appfussel/libsignal/ProtocolStore;Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/ProtocolAddress;)V
+	public final fun decrypt (Lde/appfussel/libsignal/CiphertextMessageType;[B)[B
 	public final fun decrypt (Lde/appfussel/libsignal/PreKeySignalMessage;)[B
 	public final fun decrypt (Lde/appfussel/libsignal/SignalMessage;)[B
 	public final fun encrypt ([BJ)Lde/appfussel/libsignal/CiphertextMessage;
@@ -471,6 +479,10 @@ public final class de/appfussel/libsignal/SessionRecord$Companion {
 }
 
 public abstract interface class de/appfussel/libsignal/SessionStore {
+	public abstract fun containsSession (Lde/appfussel/libsignal/ProtocolAddress;)Z
+	public abstract fun deleteAllSessions (Ljava/lang/String;)V
+	public abstract fun deleteSession (Lde/appfussel/libsignal/ProtocolAddress;)V
+	public abstract fun getDeviceIds (Ljava/lang/String;)Ljava/util/List;
 	public abstract fun loadSession (Lde/appfussel/libsignal/ProtocolAddress;)Lde/appfussel/libsignal/SessionRecord;
 	public abstract fun storeSession (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SessionRecord;)V
 }
