@@ -114,8 +114,29 @@ public class InMemorySessionStore : SessionStore {
         sessions[address] = record.serialize()
     }
 
-    public fun containsSession(address: ProtocolAddress): Boolean {
+    override fun containsSession(address: ProtocolAddress): Boolean {
         return sessions.containsKey(address)
+    }
+
+    override fun deleteSession(address: ProtocolAddress) {
+        sessions.remove(address)
+    }
+
+    override fun deleteAllSessions(name: String) {
+        for (deviceId in getDeviceIds(name)) {
+            sessions.remove(ProtocolAddress(name, deviceId))
+        }
+    }
+
+    override fun getDeviceIds(name: String): List<Int> {
+        val result = mutableListOf<Int>()
+        for ((name1, deviceId) in sessions.keys) {
+            if (name1 == name) {
+                result.add(deviceId)
+            }
+        }
+        result.sort()
+        return result
     }
 }
 

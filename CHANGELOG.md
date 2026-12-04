@@ -5,6 +5,9 @@
 - uses libsignal 0.108.7 (was 0.106.0)
 - better exceptions: `address` + `identityKey` in `UntrustedIdentityException`, `address` in
   `NoSessionException`, `keyId` in `InvalidKeyIdException` (your own stores should pass the id)
+- `SessionStore` has `containsSession`, `deleteSession`, `deleteAllSessions` and `getDeviceIds` now.
+  **Breaking:** your own `SessionStore` has to implement them
+- `SessionCipher.decrypt(type, bytes)` for messages as they come from the server
 
 ## 0.2.0
 

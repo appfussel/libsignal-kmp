@@ -109,6 +109,30 @@ class SessionTest {
     }
 
     @Test
+    fun testDecryptByType() {
+        startSession(samus, zelda, zelda.getBundle())
+        val zeldaCipher = SessionCipher(zelda.store, samus.address, zelda.address)
+        val samusCipher = SessionCipher(samus.store, zelda.address, samus.address)
+
+        val first = send(samus, zelda, "prekey")
+        assertEquals("prekey", zeldaCipher.decrypt(first.type, first.serialize()).decodeToString())
+
+        val answer = send(zelda, samus, "whisper")
+        assertEquals("whisper", samusCipher.decrypt(answer.type, answer.serialize()).decodeToString())
+    }
+
+    @Test
+    fun testDecryptWrongType() {
+        startSession(samus, zelda, zelda.getBundle())
+        val message = send(samus, zelda, "hi")
+        val cipher = SessionCipher(zelda.store, samus.address, zelda.address)
+
+        assertFailsWith<InvalidMessageException> {
+            cipher.decrypt(CiphertextMessageType.SENDER_KEY, message.serialize())
+        }
+    }
+
+    @Test
     fun testPreKeyGetsUsed() {
         startSession(samus, zelda, zelda.getBundle())
         receive(zelda, samus, send(samus, zelda, "hi"))
@@ -196,6 +220,55 @@ class SessionTest {
             receive(zelda, samus, message)
         }
         assertEquals(zelda.preKey.id, e.keyId)
+    }
+
+    @Test
+    fun testDeleteSession() {
+        startSession(samus, zelda, zelda.getBundle())
+        assertTrue(samus.store.containsSession(zelda.address))
+
+        samus.store.deleteSession(zelda.address)
+        assertFalse(samus.store.containsSession(zelda.address))
+        assertFailsWith<NoSessionException> {
+            send(samus, zelda, "gone")
+        }
+
+        // a new session works again
+        startSession(samus, zelda, zelda.getBundle())
+        assertEquals("fresh start", receive(zelda, samus, send(samus, zelda, "fresh start")))
+    }
+
+    @Test
+    fun testDeviceIds() {
+        val store = storeWithSomeSessions()
+
+        // sorted, and only the ones of that name
+        assertEquals(listOf(1, 3), store.getDeviceIds("zelda"))
+        assertEquals(listOf(2), store.getDeviceIds("peach"))
+        assertEquals(listOf<Int>(), store.getDeviceIds("daisy"))
+    }
+
+    @Test
+    fun testDeleteAllSessions() {
+        val store = storeWithSomeSessions()
+
+        store.deleteAllSessions("zelda")
+        assertEquals(listOf<Int>(), store.getDeviceIds("zelda"))
+        assertFalse(store.containsSession(ProtocolAddress("zelda", 1)))
+        // peach is still there
+        assertTrue(store.containsSession(ProtocolAddress("peach", 2)))
+    }
+
+    // the same record under a few addresses, the store doesn't care what's inside
+    fun storeWithSomeSessions(): InMemorySessionStore {
+        startSession(samus, zelda, zelda.getBundle())
+        val record = samus.store.loadSession(zelda.address)!!
+
+        val store = InMemorySessionStore()
+        store.storeSession(ProtocolAddress("zelda", 3), record)
+        store.storeSession(ProtocolAddress("zelda", 1), record)
+        store.storeSession(ProtocolAddress("peach", 2), record)
+        return store
     }
 
     @Test

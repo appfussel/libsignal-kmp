@@ -155,8 +155,15 @@ internal class JavaSessionStoreAdapter(private val store: SessionStore) : JavaSe
         throw UnsupportedOperationException("not needed")
     }
 
+    // in libsignal device 1 is the main device and doesn't count as sub device
     override fun getSubDeviceSessions(name: String): List<Int> {
-        throw UnsupportedOperationException("not needed")
+        val result = mutableListOf<Int>()
+        for (deviceId in store.getDeviceIds(name)) {
+            if (deviceId != 1) {
+                result.add(deviceId)
+            }
+        }
+        return result
     }
 
     override fun storeSession(address: SignalProtocolAddress, record: JavaSessionRecord) {
@@ -164,15 +171,15 @@ internal class JavaSessionStoreAdapter(private val store: SessionStore) : JavaSe
     }
 
     override fun containsSession(address: SignalProtocolAddress): Boolean {
-        throw UnsupportedOperationException("not needed")
+        return store.containsSession(address.toCommon())
     }
 
     override fun deleteSession(address: SignalProtocolAddress) {
-        throw UnsupportedOperationException("not needed")
+        store.deleteSession(address.toCommon())
     }
 
     override fun deleteAllSessions(name: String) {
-        throw UnsupportedOperationException("not needed")
+        store.deleteAllSessions(name)
     }
 }
 

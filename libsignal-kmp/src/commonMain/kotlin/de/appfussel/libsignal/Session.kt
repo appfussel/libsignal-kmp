@@ -55,6 +55,17 @@ public class SessionCipher(
             throw NoSessionException(e.message, e.cause, remoteAddress)
         }
     }
+
+    // for when you only have what came from the server: type + bytes
+    public fun decrypt(type: CiphertextMessageType, bytes: ByteArray): ByteArray {
+        if (type == CiphertextMessageType.PREKEY) {
+            return decrypt(PreKeySignalMessage.deserialize(bytes))
+        }
+        if (type == CiphertextMessageType.WHISPER) {
+            return decrypt(SignalMessage.deserialize(bytes))
+        }
+        throw InvalidMessageException("$type can't be decrypted with a SessionCipher")
+    }
 }
 
 // libsignal only tells us the name, but here we know the whole address (and sometimes the key)
