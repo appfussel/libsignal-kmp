@@ -28,6 +28,26 @@ class KeyHelperTest {
     }
 
     @Test
+    fun testNextPreKeyId() {
+        val max = KeyHelper.MAX_PRE_KEY_ID
+        assertEquals(13, KeyHelper.nextPreKeyId(10, 3))
+        assertEquals(10, KeyHelper.nextPreKeyId(10, 0))
+        assertEquals(max, KeyHelper.nextPreKeyId(max - 1, 1))
+        // starts again at 1
+        assertEquals(1, KeyHelper.nextPreKeyId(max, 1))
+        assertEquals(2, KeyHelper.nextPreKeyId(max - 1, 3))
+        // no overflow with a huge count
+        assertEquals(Int.MAX_VALUE % max, KeyHelper.nextPreKeyId(max, Int.MAX_VALUE))
+    }
+
+    @Test
+    fun testNextPreKeyIdWrongValues() {
+        assertFailsWith<IllegalArgumentException> { KeyHelper.nextPreKeyId(0, 1) }
+        assertFailsWith<IllegalArgumentException> { KeyHelper.nextPreKeyId(KeyHelper.MAX_PRE_KEY_ID + 1, 1) }
+        assertFailsWith<IllegalArgumentException> { KeyHelper.nextPreKeyId(1, -1) }
+    }
+
+    @Test
     fun testPreKeyIds() {
         val preKeys = KeyHelper.generatePreKeys(10, 3)
 
