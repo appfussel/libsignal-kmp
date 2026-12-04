@@ -36,18 +36,14 @@ public object KeyHelper {
     }
 
     public fun generatePreKeys(start: Int, count: Int): List<PreKeyRecord> {
-        if (start !in 1..MAX_PRE_KEY_ID) {
-            throw IllegalArgumentException("start must be between 1 and $MAX_PRE_KEY_ID")
-        }
-        if (count < 0) {
-            throw IllegalArgumentException("count must not be negative")
-        }
+        // checks start and count for us
+        nextPreKeyId(start, count)
 
         val result = mutableListOf<PreKeyRecord>()
+        var id = start
         for (i in 0 until count) {
-            // start again at 1 when we reach the max id
-            val id = (start - 1 + i) % MAX_PRE_KEY_ID + 1
             result.add(PreKeyRecord(id, KeyPair.generate()))
+            id = nextPreKeyId(id, 1)
         }
         return result
     }
