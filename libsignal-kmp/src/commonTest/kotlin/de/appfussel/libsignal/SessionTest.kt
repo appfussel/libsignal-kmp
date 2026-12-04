@@ -288,6 +288,16 @@ class SessionTest {
     }
 
     @Test
+    fun testHasCurrentState() {
+        startSession(samus, zelda, zelda.getBundle())
+        val record = samus.store.loadSession(zelda.address)!!
+        assertTrue(record.hasCurrentState())
+
+        // still there after a round trip through bytes
+        assertTrue(SessionRecord.deserialize(record.serialize()).hasCurrentState())
+    }
+
+    @Test
     fun testSessionRecordSerialize() {
         startSession(samus, zelda, zelda.getBundle())
         val record = samus.store.loadSession(zelda.address)!!
