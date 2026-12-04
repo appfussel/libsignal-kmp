@@ -92,6 +92,27 @@ class PreKeyUploadTest {
     }
 
     @Test
+    fun testUploadAtMaxPreKeyId() {
+        val max = KeyHelper.MAX_PRE_KEY_ID
+        val upload = KeyHelper.generatePreKeyUpload(zeldaStore, zelda.deviceId, 1, 2, max - 1, 3)
+
+        assertEquals(max - 1, upload.preKeys[0].id)
+        assertEquals(max, upload.preKeys[1].id)
+        assertEquals(1, upload.preKeys[2].id)
+        assertEquals(2, KeyHelper.nextPreKeyId(max - 1, 3))
+
+        // the key with the highest id works like any other
+        SessionBuilder(samusStore, zelda, samus).process(upload.toBundle(upload.preKeys[1]))
+        val encrypted = SessionCipher(samusStore, zelda, samus).encrypt("hi".encodeToByteArray())
+        val message = PreKeySignalMessage.deserialize(encrypted.serialize())
+        assertEquals(max, message.preKeyId)
+
+        SessionCipher(zeldaStore, samus, zelda).decrypt(message)
+        assertFalse(zeldaStore.preKeyStore.containsPreKey(max))
+        assertTrue(zeldaStore.preKeyStore.containsPreKey(1))
+    }
+
+    @Test
     fun testCounter() {
         val upload = createZeldaUpload()
         SessionBuilder(samusStore, zelda, samus).process(upload.toBundle())
