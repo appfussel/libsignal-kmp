@@ -16,6 +16,18 @@ class KeyHelperTest {
     }
 
     @Test
+    fun testFirstPreKeyId() {
+        val ids = HashSet<Int>()
+        for (i in 0 until 1000) {
+            val id = KeyHelper.generateFirstPreKeyId()
+            assertTrue(id in 1..KeyHelper.MAX_PRE_KEY_ID)
+            ids.add(id)
+        }
+        // has to be random and not always the same
+        assertTrue(ids.size > 900)
+    }
+
+    @Test
     fun testPreKeyIds() {
         val preKeys = KeyHelper.generatePreKeys(10, 3)
 

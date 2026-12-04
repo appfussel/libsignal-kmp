@@ -16,6 +16,12 @@ public object KeyHelper {
         return Random.nextInt(1, 16381)
     }
 
+    // random id to start the pre key ids with, so a reinstalled device doesn't use the ids
+    // of its old keys again. works for signed and kyber pre keys too
+    public fun generateFirstPreKeyId(): Int {
+        return Random.nextInt(1, MAX_PRE_KEY_ID + 1)
+    }
+
     public fun generatePreKeys(start: Int, count: Int): List<PreKeyRecord> {
         if (start !in 1..MAX_PRE_KEY_ID) {
             throw IllegalArgumentException("start must be between 1 and $MAX_PRE_KEY_ID")
