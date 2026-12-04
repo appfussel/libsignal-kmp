@@ -234,6 +234,7 @@ public final class de/appfussel/libsignal/KEMSecretKey$Companion {
 public final class de/appfussel/libsignal/KeyHelper {
 	public static final field INSTANCE Lde/appfussel/libsignal/KeyHelper;
 	public static final field MAX_PRE_KEY_ID I
+	public final fun generateFirstPreKeyId ()I
 	public final fun generateIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
 	public final fun generateKyberPreKey (Lde/appfussel/libsignal/IdentityKeyPair;IJ)Lde/appfussel/libsignal/KyberPreKeyRecord;
 	public static synthetic fun generateKyberPreKey$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/IdentityKeyPair;IJILjava/lang/Object;)Lde/appfussel/libsignal/KyberPreKeyRecord;
@@ -243,6 +244,7 @@ public final class de/appfussel/libsignal/KeyHelper {
 	public final fun generateRegistrationId ()I
 	public final fun generateSignedPreKey (Lde/appfussel/libsignal/IdentityKeyPair;IJ)Lde/appfussel/libsignal/SignedPreKeyRecord;
 	public static synthetic fun generateSignedPreKey$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/IdentityKeyPair;IJILjava/lang/Object;)Lde/appfussel/libsignal/SignedPreKeyRecord;
+	public final fun nextPreKeyId (II)I
 }
 
 public final class de/appfussel/libsignal/KeyPair {

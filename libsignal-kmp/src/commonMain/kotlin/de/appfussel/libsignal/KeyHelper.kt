@@ -16,19 +16,34 @@ public object KeyHelper {
         return Random.nextInt(1, 16381)
     }
 
-    public fun generatePreKeys(start: Int, count: Int): List<PreKeyRecord> {
+    // random id to start the pre key ids with, so a reinstalled device doesn't use the ids
+    // of its old keys again. works for signed and kyber pre keys too
+    public fun generateFirstPreKeyId(): Int {
+        return Random.nextInt(1, MAX_PRE_KEY_ID + 1)
+    }
+
+    // the id after count ids starting at start, starts again at 1 after MAX_PRE_KEY_ID.
+    // save it and use it as start the next time you generate keys
+    public fun nextPreKeyId(start: Int, count: Int): Int {
         if (start !in 1..MAX_PRE_KEY_ID) {
             throw IllegalArgumentException("start must be between 1 and $MAX_PRE_KEY_ID")
         }
         if (count < 0) {
             throw IllegalArgumentException("count must not be negative")
         }
+        // Long, so a big count can't overflow
+        return ((start - 1L + count) % MAX_PRE_KEY_ID + 1).toInt()
+    }
+
+    public fun generatePreKeys(start: Int, count: Int): List<PreKeyRecord> {
+        // checks start and count for us
+        nextPreKeyId(start, count)
 
         val result = mutableListOf<PreKeyRecord>()
+        var id = start
         for (i in 0 until count) {
-            // start again at 1 when we reach the max id
-            val id = (start - 1 + i) % MAX_PRE_KEY_ID + 1
             result.add(PreKeyRecord(id, KeyPair.generate()))
+            id = nextPreKeyId(id, 1)
         }
         return result
     }

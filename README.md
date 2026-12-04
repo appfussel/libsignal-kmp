@@ -1,4 +1,4 @@
-# libsignal-kmp
+![libsignal-kmp](docs/banner.png)
 
 [![Maven Central](https://img.shields.io/maven-central/v/de.appfussel/libsignal-kmp)](https://central.sonatype.com/artifact/de.appfussel/libsignal-kmp)
 [![Build](https://github.com/appfussel/libsignal-kmp/actions/workflows/build.yml/badge.svg)](https://github.com/appfussel/libsignal-kmp/actions/workflows/build.yml)

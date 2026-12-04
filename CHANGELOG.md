@@ -10,6 +10,8 @@
 - `SessionCipher.decrypt(type, bytes)` for messages as they come from the server
 - `SessionRecord.hasCurrentState()` and `archiveCurrentState()`, e.g. to start over with a new
   bundle when a session is broken
+- `KeyHelper.generateFirstPreKeyId()` (random start, so a reinstalled device doesn't reuse old ids)
+  and `KeyHelper.nextPreKeyId(start, count)` to keep your own id counter
 
 ## 0.2.0
 
