@@ -68,6 +68,25 @@ public object KeyHelper {
         return KyberPreKeyRecord(id, timestamp, keyPair, signature)
     }
 
+    // one-time Kyber keys, ids work like for generatePreKeys
+    public fun generateKyberPreKeys(
+        identityKeyPair: IdentityKeyPair,
+        start: Int,
+        count: Int,
+        timestamp: Long = currentTimeMillis()
+    ): List<KyberPreKeyRecord> {
+        // checks start and count for us
+        nextPreKeyId(start, count)
+
+        val result = mutableListOf<KyberPreKeyRecord>()
+        var id = start
+        for (i in 0 until count) {
+            result.add(generateKyberPreKey(identityKeyPair, id, timestamp))
+            id = nextPreKeyId(id, 1)
+        }
+        return result
+    }
+
     /**
      * Creates all pre keys for the identity in the store, saves them in the store and
      * returns the public parts which can be uploaded to the server.
