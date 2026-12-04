@@ -8,6 +8,8 @@
 - `SessionStore` has `containsSession`, `deleteSession`, `deleteAllSessions` and `getDeviceIds` now.
   **Breaking:** your own `SessionStore` has to implement them
 - `SessionCipher.decrypt(type, bytes)` for messages as they come from the server
+- `SessionRecord.hasCurrentState()` and `archiveCurrentState()`, e.g. to start over with a new
+  bundle when a session is broken
 
 ## 0.2.0
 

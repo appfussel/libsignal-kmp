@@ -471,6 +471,9 @@ public final class de/appfussel/libsignal/SessionCipher {
 
 public final class de/appfussel/libsignal/SessionRecord {
 	public static final field Companion Lde/appfussel/libsignal/SessionRecord$Companion;
+	public final fun archiveCurrentState ()V
+	public final fun hasCurrentState (J)Z
+	public static synthetic fun hasCurrentState$default (Lde/appfussel/libsignal/SessionRecord;JILjava/lang/Object;)Z
 	public final fun serialize ()[B
 }
 
