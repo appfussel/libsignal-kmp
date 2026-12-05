@@ -12,6 +12,12 @@
   bundle when a session is broken
 - `KeyHelper.generateFirstPreKeyId()` (random start, so a reinstalled device doesn't reuse old ids)
   and `KeyHelper.nextPreKeyId(start, count)` to keep your own id counter
+- one-time Kyber keys: `KeyHelper.generateKyberPreKeys`, `kyberPreKeyStart`/`kyberPreKeyCount` in
+  `generatePreKeyUpload`, `PreKeyUpload.kyberPreKeys`. `toBundle()` takes a one-time Kyber key if there is one.
+  **Breaking:** `KyberPreKeyStore.storeKyberPreKey` has a `lastResort` parameter now, your own store has to
+  remove one-time keys in `markKyberPreKeyUsed`
+- `ReusedBaseKeyException`: your own `KyberPreKeyStore` should throw it in `markKyberPreKeyUsed` when a
+  last resort key comes with the same signed pre key id and base key again (someone replays a message)
 
 ## 0.2.0
 
