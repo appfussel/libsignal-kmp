@@ -3,6 +3,7 @@ package de.appfussel.libsignal
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -120,6 +121,61 @@ class PreKeyUploadTest {
         SessionCipher(zeldaStore, samus, zelda).decrypt(message)
         assertFalse(zeldaStore.preKeyStore.containsPreKey(max))
         assertTrue(zeldaStore.preKeyStore.containsPreKey(1))
+    }
+
+    fun createZeldaUploadWithKyberKeys(): PreKeyUpload {
+        return KeyHelper.generatePreKeyUpload(zeldaStore, zelda.deviceId, 1, 2, 100, 5, kyberPreKeyStart = 200, kyberPreKeyCount = 3)
+    }
+
+    @Test
+    fun testUploadWithOneTimeKyberKeys() {
+        val upload = createZeldaUploadWithKyberKeys()
+        val identity = upload.identityKey.publicKey
+
+        assertEquals(3, upload.kyberPreKeys.size)
+        for (i in 0 until 3) {
+            val kyberPreKey = upload.kyberPreKeys[i]
+            assertEquals(200 + i, kyberPreKey.id)
+            assertEquals(zeldaStore.loadKyberPreKey(kyberPreKey.id).keyPair.publicKey, kyberPreKey.publicKey)
+            assertTrue(identity.verify(kyberPreKey.publicKey.serialize(), kyberPreKey.signature))
+            assertFalse(zeldaStore.kyberPreKeyStore.isLastResortKyberPreKey(kyberPreKey.id))
+        }
+        // the last resort key is still there
+        assertTrue(zeldaStore.kyberPreKeyStore.isLastResortKyberPreKey(upload.kyberPreKey.id))
+    }
+
+    @Test
+    fun testBundleKyberKey() {
+        val upload = createZeldaUploadWithKyberKeys()
+        // one-time key first, the last resort one when there is none
+        assertEquals(200, upload.toBundle().kyberPreKeyId)
+        assertEquals(upload.kyberPreKey.id, createZeldaUpload().toBundle().kyberPreKeyId)
+        assertEquals(upload.kyberPreKey.id, upload.toBundle(kyberPreKey = upload.kyberPreKey).kyberPreKeyId)
+    }
+
+    @Test
+    fun testSessionWithOneTimeKyberKey() {
+        val upload = createZeldaUploadWithKyberKeys()
+        SessionBuilder(samusStore, zelda, samus).process(upload.toBundle())
+
+        val encrypted = SessionCipher(samusStore, zelda, samus).encrypt("hi".encodeToByteArray())
+        val decrypted = SessionCipher(zeldaStore, samus, zelda).decrypt(PreKeySignalMessage.deserialize(encrypted.serialize()))
+        assertContentEquals("hi".encodeToByteArray(), decrypted)
+
+        assertFalse(zeldaStore.kyberPreKeyStore.containsKyberPreKey(200))
+        assertTrue(zeldaStore.kyberPreKeyStore.containsKyberPreKey(201))
+        assertTrue(zeldaStore.kyberPreKeyStore.containsKyberPreKey(upload.kyberPreKey.id))
+    }
+
+    @Test
+    fun testKyberIdsOverlap() {
+        // last resort key has id 2, one-time keys would be 1, 2, 3
+        assertFailsWith<IllegalArgumentException> {
+            KeyHelper.generatePreKeyUpload(zeldaStore, zelda.deviceId, 1, 2, 100, 5, kyberPreKeyStart = 1, kyberPreKeyCount = 3)
+        }
+        // nothing got stored
+        assertFalse(zeldaStore.kyberPreKeyStore.containsKyberPreKey(1))
+        assertFalse(zeldaStore.kyberPreKeyStore.containsKyberPreKey(2))
     }
 
     @Test
