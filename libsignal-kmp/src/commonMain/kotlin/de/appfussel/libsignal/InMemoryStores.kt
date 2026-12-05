@@ -77,7 +77,7 @@ public class InMemorySignedPreKeyStore : SignedPreKeyStore {
     }
 }
 
-// Kyber keys are not deleted after use (last resort keys), we only remember that they were used
+// one-time Kyber keys are removed after use, last resort keys stay and we only remember that they were used
 public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
 
     private val records = HashMap<Int, ByteArray>()
@@ -100,6 +100,13 @@ public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
 
     override fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey) {
         usedIds.add(id)
+        if (!lastResortIds.contains(id)) {
+            records.remove(id)
+        }
+    }
+
+    public fun containsKyberPreKey(id: Int): Boolean {
+        return records.containsKey(id)
     }
 
     public fun isKyberPreKeyUsed(id: Int): Boolean {
