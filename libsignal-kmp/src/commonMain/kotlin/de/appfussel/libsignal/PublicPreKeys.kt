@@ -21,8 +21,9 @@ public fun KyberPreKeyRecord.toPublicPreKey(): KyberPublicPreKey {
 }
 
 /**
- * Everything a device uploads. The server should give out one of the [preKeys] per bundle
- * and delete it after that.
+ * Everything a device uploads. The server should give out one of the [preKeys] and one of the
+ * [kyberPreKeys] per bundle and delete them after that. When there are no [kyberPreKeys] left,
+ * it gives out [kyberPreKey] (the last resort key, that one stays).
  */
 public class PreKeyUpload(
     public val registrationId: Int,
@@ -30,9 +31,13 @@ public class PreKeyUpload(
     public val identityKey: IdentityKey,
     public val signedPreKey: SignedPublicPreKey,
     public val kyberPreKey: KyberPublicPreKey,
-    public val preKeys: List<PublicPreKey>
+    public val preKeys: List<PublicPreKey>,
+    public val kyberPreKeys: List<KyberPublicPreKey> = listOf()
 ) {
-    public fun toBundle(preKey: PublicPreKey? = preKeys.firstOrNull()): PreKeyBundle {
+    public fun toBundle(
+        preKey: PublicPreKey? = preKeys.firstOrNull(),
+        kyberPreKey: KyberPublicPreKey = kyberPreKeys.firstOrNull() ?: this.kyberPreKey
+    ): PreKeyBundle {
         return PreKeyBundle(registrationId, deviceId, identityKey, signedPreKey, kyberPreKey, preKey)
     }
 }

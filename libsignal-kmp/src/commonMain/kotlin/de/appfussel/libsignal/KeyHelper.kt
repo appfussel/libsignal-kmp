@@ -90,6 +90,8 @@ public object KeyHelper {
     /**
      * Creates all pre keys for the identity in the store, saves them in the store and
      * returns the public parts which can be uploaded to the server.
+     * The one-time Kyber keys share their ids with the last resort one ([kyberPreKeyId]),
+     * so the ids must not overlap.
      */
     public fun generatePreKeyUpload(
         store: ProtocolStore,
@@ -98,8 +100,19 @@ public object KeyHelper {
         kyberPreKeyId: Int,
         preKeyStart: Int,
         preKeyCount: Int,
+        kyberPreKeyStart: Int = 1,
+        kyberPreKeyCount: Int = 0,
         timestamp: Long = currentTimeMillis()
     ): PreKeyUpload {
+        // check before anything is in the store
+        var id = kyberPreKeyStart
+        for (i in 0 until kyberPreKeyCount) {
+            if (id == kyberPreKeyId) {
+                throw IllegalArgumentException("one-time Kyber pre keys must not use the id $kyberPreKeyId")
+            }
+            id = nextPreKeyId(id, 1)
+        }
+
         val identityKeyPair = store.getIdentityKeyPair()
 
         val signedPreKey = generateSignedPreKey(identityKeyPair, signedPreKeyId, timestamp)
@@ -115,13 +128,21 @@ public object KeyHelper {
             publicPreKeys.add(preKey.toPublicPreKey())
         }
 
+        val kyberPreKeys = generateKyberPreKeys(identityKeyPair, kyberPreKeyStart, kyberPreKeyCount, timestamp)
+        val publicKyberPreKeys = mutableListOf<KyberPublicPreKey>()
+        for (oneTimeKey in kyberPreKeys) {
+            store.storeKyberPreKey(oneTimeKey.id, oneTimeKey, false)
+            publicKyberPreKeys.add(oneTimeKey.toPublicPreKey())
+        }
+
         return PreKeyUpload(
             registrationId = store.getLocalRegistrationId(),
             deviceId = deviceId,
             identityKey = identityKeyPair.identityKey,
             signedPreKey = signedPreKey.toPublicPreKey(),
             kyberPreKey = kyberPreKey.toPublicPreKey(),
-            preKeys = publicPreKeys
+            preKeys = publicPreKeys,
+            kyberPreKeys = publicKyberPreKeys
         )
     }
 }
