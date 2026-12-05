@@ -378,6 +378,23 @@ class SessionTest {
     }
 
     @Test
+    fun testReusedBaseKeyComesThrough() {
+        val error = ReusedBaseKeyException("seen that one before")
+        val replayStore = object : ProtocolStore by zelda.store {
+            override fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey) {
+                throw error
+            }
+        }
+        startSession(samus, zelda, zelda.getBundle())
+        val message = PreKeySignalMessage.deserialize(send(samus, zelda, "hi").serialize())
+
+        val thrown = assertFailsWith<ReusedBaseKeyException> {
+            SessionCipher(replayStore, samus.address, zelda.address).decrypt(message)
+        }
+        assertSame(error, thrown)
+    }
+
+    @Test
     fun testSessionRecordSerialize() {
         startSession(samus, zelda, zelda.getBundle())
         val record = samus.store.loadSession(zelda.address)!!

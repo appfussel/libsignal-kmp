@@ -38,6 +38,7 @@ public interface KyberPreKeyStore {
     // lastResort: the key stays after use. one-time keys (lastResort = false) must be
     // removed in markKyberPreKeyUsed, like normal pre keys
     public fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord, lastResort: Boolean)
+    // for last resort keys: throw ReusedBaseKeyException if this id + signedPreKeyId + baseKey came before
     public fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey)
 }
 
