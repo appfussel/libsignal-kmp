@@ -106,7 +106,7 @@ public object KeyHelper {
         store.storeSignedPreKey(signedPreKey.id, signedPreKey)
 
         val kyberPreKey = generateKyberPreKey(identityKeyPair, kyberPreKeyId, timestamp)
-        store.storeKyberPreKey(kyberPreKey.id, kyberPreKey)
+        store.storeKyberPreKey(kyberPreKey.id, kyberPreKey, true)
 
         val preKeys = generatePreKeys(preKeyStart, preKeyCount)
         val publicPreKeys = mutableListOf<PublicPreKey>()

@@ -131,8 +131,9 @@ internal class JavaKyberPreKeyStoreAdapter(private val store: KyberPreKeyStore) 
         throw UnsupportedOperationException("not needed")
     }
 
+    // libsignal doesn't store Kyber keys itself, and we wouldn't know if it's a last resort key
     override fun storeKyberPreKey(kyberPreKeyId: Int, record: JavaKyberPreKeyRecord) {
-        store.storeKyberPreKey(kyberPreKeyId, KyberPreKeyRecord(record))
+        throw UnsupportedOperationException("not needed")
     }
 
     override fun containsKyberPreKey(kyberPreKeyId: Int): Boolean {

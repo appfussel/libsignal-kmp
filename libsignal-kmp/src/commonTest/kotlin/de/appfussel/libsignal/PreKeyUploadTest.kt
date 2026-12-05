@@ -38,6 +38,16 @@ class PreKeyUploadTest {
     }
 
     @Test
+    fun testKyberPreKeyIsLastResort() {
+        val upload = createZeldaUpload()
+        assertTrue(zeldaStore.kyberPreKeyStore.isLastResortKyberPreKey(upload.kyberPreKey.id))
+
+        // storing it again as one-time key changes it
+        zeldaStore.storeKyberPreKey(upload.kyberPreKey.id, zeldaStore.loadKyberPreKey(upload.kyberPreKey.id), false)
+        assertFalse(zeldaStore.kyberPreKeyStore.isLastResortKyberPreKey(upload.kyberPreKey.id))
+    }
+
+    @Test
     fun testUploadSignatures() {
         val upload = createZeldaUpload()
         val identity = upload.identityKey.publicKey

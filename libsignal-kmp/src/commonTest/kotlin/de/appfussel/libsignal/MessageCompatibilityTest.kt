@@ -14,7 +14,7 @@ class MessageCompatibilityTest {
         val store = InMemoryProtocolStore(IdentityKeyPair.deserialize(hex(recordedSession.identityKeyPair)), 4321)
         store.storePreKey(13, PreKeyRecord.deserialize(hex(recordedSession.preKey)))
         store.storeSignedPreKey(11, SignedPreKeyRecord.deserialize(hex(recordedSession.signedPreKey)))
-        store.storeKyberPreKey(12, KyberPreKeyRecord.deserialize(hex(recordedSession.kyberPreKey)))
+        store.storeKyberPreKey(12, KyberPreKeyRecord.deserialize(hex(recordedSession.kyberPreKey)), true)
 
         val message = PreKeySignalMessage.deserialize(hex(recordedSession.message))
         val plaintext = SessionCipher(store, samus, zelda).decrypt(message)

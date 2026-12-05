@@ -24,7 +24,7 @@ class SessionTest {
         init {
             store.storePreKey(preKey.id, preKey)
             store.storeSignedPreKey(signedPreKey.id, signedPreKey)
-            store.storeKyberPreKey(kyberPreKey.id, kyberPreKey)
+            store.storeKyberPreKey(kyberPreKey.id, kyberPreKey, true)
         }
 
         fun getBundle(): PreKeyBundle {

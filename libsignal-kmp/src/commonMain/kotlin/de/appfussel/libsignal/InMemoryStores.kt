@@ -82,14 +82,20 @@ public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
 
     private val records = HashMap<Int, ByteArray>()
     private val usedIds = HashSet<Int>()
+    private val lastResortIds = HashSet<Int>()
 
     override fun loadKyberPreKey(id: Int): KyberPreKeyRecord {
         val bytes = records[id] ?: throw InvalidKeyIdException("No Kyber pre key with id $id", null, id)
         return KyberPreKeyRecord.deserialize(bytes)
     }
 
-    override fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord) {
+    override fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord, lastResort: Boolean) {
         records[id] = record.serialize()
+        if (lastResort) {
+            lastResortIds.add(id)
+        } else {
+            lastResortIds.remove(id)
+        }
     }
 
     override fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey) {
@@ -98,6 +104,10 @@ public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
 
     public fun isKyberPreKeyUsed(id: Int): Boolean {
         return usedIds.contains(id)
+    }
+
+    public fun isLastResortKyberPreKey(id: Int): Boolean {
+        return lastResortIds.contains(id)
     }
 }
 

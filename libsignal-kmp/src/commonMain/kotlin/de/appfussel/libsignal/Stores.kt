@@ -35,7 +35,9 @@ public interface SignedPreKeyStore {
 public interface KyberPreKeyStore {
     // should throw InvalidKeyIdException (with the id) if it doesn't exist
     public fun loadKyberPreKey(id: Int): KyberPreKeyRecord
-    public fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord)
+    // lastResort: the key stays after use. one-time keys (lastResort = false) must be
+    // removed in markKyberPreKeyUsed, like normal pre keys
+    public fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord, lastResort: Boolean)
     public fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey)
 }
 
