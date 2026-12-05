@@ -378,6 +378,20 @@ class SessionTest {
     }
 
     @Test
+    fun testReplayedMessage() {
+        // without one-time pre key, so only the last resort Kyber key could stop it
+        startSession(samus, zelda, zelda.getBundleWithoutPreKey())
+        val message = send(samus, zelda, "only once")
+        assertEquals("only once", receive(zelda, samus, message))
+
+        // the session is gone (e.g. reinstall or broken), and someone sends the same message again
+        zelda.store.deleteSession(samus.address)
+        assertFailsWith<ReusedBaseKeyException> {
+            receive(zelda, samus, message)
+        }
+    }
+
+    @Test
     fun testReusedBaseKeyComesThrough() {
         val error = ReusedBaseKeyException("seen that one before")
         val replayStore = object : ProtocolStore by zelda.store {
