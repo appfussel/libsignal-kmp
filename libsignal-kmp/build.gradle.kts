@@ -20,8 +20,7 @@ version = if (versionProperty != null && versionProperty != "unspecified") {
 }
 
 mavenPublishing {
-    // false for now to check if everything works as intended
-    publishToMavenCentral(automaticRelease = false)
+    publishToMavenCentral(automaticRelease = true)
 
     if (providers.gradleProperty("signingInMemoryKey").isPresent) {
         signAllPublications()

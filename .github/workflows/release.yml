@@ -22,7 +22,7 @@ jobs:
       - name: Test
         run: ./gradlew :libsignal-kmp:check
 
-      # uploads to central.sonatype.com, it still has to be published there by hand
+      # uploads to central.sonatype.com and publishes it there (automaticRelease in build.gradle.kts)
       - name: Upload to Maven Central
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
