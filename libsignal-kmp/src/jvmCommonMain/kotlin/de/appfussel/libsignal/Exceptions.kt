@@ -8,6 +8,7 @@ import org.signal.libsignal.protocol.InvalidSessionException as JavaInvalidSessi
 import org.signal.libsignal.protocol.InvalidVersionException as JavaInvalidVersionException
 import org.signal.libsignal.protocol.LegacyMessageException as JavaLegacyMessageException
 import org.signal.libsignal.protocol.NoSessionException as JavaNoSessionException
+import org.signal.libsignal.protocol.ReusedBaseKeyException as JavaReusedBaseKeyException
 import org.signal.libsignal.protocol.UntrustedIdentityException as JavaUntrustedIdentityException
 
 // turns the exceptions from the java library into our own ones
@@ -16,6 +17,13 @@ internal fun <T> catchSignalErrors(block: () -> T): T {
         return block()
     } catch (e: JavaInvalidKeyException) {
         throw InvalidKeyException(e.message, e)
+    } catch (e: JavaReusedBaseKeyException) {
+        // before InvalidMessageException, it's a sub class of it in java
+        val original = e.cause
+        if (original is ReusedBaseKeyException) {
+            throw original
+        }
+        throw ReusedBaseKeyException(e.message, e)
     } catch (e: JavaInvalidMessageException) {
         throw InvalidMessageException(e.message, e)
     } catch (e: JavaInvalidVersionException) {

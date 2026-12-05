@@ -77,27 +77,52 @@ public class InMemorySignedPreKeyStore : SignedPreKeyStore {
     }
 }
 
-// Kyber keys are not deleted after use (last resort keys), we only remember that they were used
+// one-time Kyber keys are removed after use, last resort keys stay and we only remember that they were used
 public class InMemoryKyberPreKeyStore : KyberPreKeyStore {
 
     private val records = HashMap<Int, ByteArray>()
     private val usedIds = HashSet<Int>()
+    private val lastResortIds = HashSet<Int>()
+    // kyber id + signed pre key id + base key of every use of a last resort key
+    private val lastResortUses = HashSet<Triple<Int, Int, PublicKey>>()
 
     override fun loadKyberPreKey(id: Int): KyberPreKeyRecord {
         val bytes = records[id] ?: throw InvalidKeyIdException("No Kyber pre key with id $id", null, id)
         return KyberPreKeyRecord.deserialize(bytes)
     }
 
-    override fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord) {
+    override fun storeKyberPreKey(id: Int, record: KyberPreKeyRecord, lastResort: Boolean) {
         records[id] = record.serialize()
+        if (lastResort) {
+            lastResortIds.add(id)
+        } else {
+            lastResortIds.remove(id)
+        }
     }
 
     override fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey) {
+        if (!lastResortIds.contains(id)) {
+            usedIds.add(id)
+            records.remove(id)
+            return
+        }
+        // add returns false if it was already there
+        if (!lastResortUses.add(Triple(id, signedPreKeyId, baseKey))) {
+            throw ReusedBaseKeyException("Kyber pre key $id was already used with this base key")
+        }
         usedIds.add(id)
+    }
+
+    public fun containsKyberPreKey(id: Int): Boolean {
+        return records.containsKey(id)
     }
 
     public fun isKyberPreKeyUsed(id: Int): Boolean {
         return usedIds.contains(id)
+    }
+
+    public fun isLastResortKyberPreKey(id: Int): Boolean {
+        return lastResortIds.contains(id)
     }
 }
 

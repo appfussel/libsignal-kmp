@@ -24,7 +24,7 @@ class SessionTest {
         init {
             store.storePreKey(preKey.id, preKey)
             store.storeSignedPreKey(signedPreKey.id, signedPreKey)
-            store.storeKyberPreKey(kyberPreKey.id, kyberPreKey)
+            store.storeKyberPreKey(kyberPreKey.id, kyberPreKey, true)
         }
 
         fun getBundle(): PreKeyBundle {
@@ -142,6 +142,40 @@ class SessionTest {
         assertTrue(zelda.store.kyberPreKeyStore.isKyberPreKeyUsed(zelda.kyberPreKey.id))
         assertTrue(zelda.store.sessionStore.containsSession(samus.address))
         assertEquals(samus.identity.identityKey, zelda.store.getIdentity(samus.address))
+    }
+
+    @Test
+    fun testOneTimeKyberPreKey() {
+        val oneTimeKey = KeyHelper.generateKyberPreKeys(zelda.identity, 10, 1)[0]
+        zelda.store.storeKyberPreKey(oneTimeKey.id, oneTimeKey, false)
+        val bundle = PreKeyBundle(
+            zelda.registrationId,
+            zelda.address.deviceId,
+            zelda.preKey.id,
+            zelda.preKey.keyPair.publicKey,
+            zelda.signedPreKey.id,
+            zelda.signedPreKey.keyPair.publicKey,
+            zelda.signedPreKey.signature,
+            zelda.identity.identityKey,
+            oneTimeKey.id,
+            oneTimeKey.keyPair.publicKey,
+            oneTimeKey.signature
+        )
+        startSession(samus, zelda, bundle)
+
+        assertEquals("one-time kyber", receive(zelda, samus, send(samus, zelda, "one-time kyber")))
+        // the one-time key is gone, the last resort key is still there
+        assertFalse(zelda.store.kyberPreKeyStore.containsKyberPreKey(oneTimeKey.id))
+        assertTrue(zelda.store.kyberPreKeyStore.containsKyberPreKey(zelda.kyberPreKey.id))
+    }
+
+    @Test
+    fun testLastResortKyberPreKeyStays() {
+        startSession(samus, zelda, zelda.getBundle())
+        receive(zelda, samus, send(samus, zelda, "hi"))
+
+        assertTrue(zelda.store.kyberPreKeyStore.containsKyberPreKey(zelda.kyberPreKey.id))
+        assertTrue(zelda.store.kyberPreKeyStore.isKyberPreKeyUsed(zelda.kyberPreKey.id))
     }
 
     @Test
@@ -341,6 +375,37 @@ class SessionTest {
         }
         assertTrue(samus.store.loadSession(zelda.address)!!.hasCurrentState())
         assertTrue(zelda.store.loadSession(samus.address)!!.hasCurrentState())
+    }
+
+    @Test
+    fun testReplayedMessage() {
+        // without one-time pre key, so only the last resort Kyber key could stop it
+        startSession(samus, zelda, zelda.getBundleWithoutPreKey())
+        val message = send(samus, zelda, "only once")
+        assertEquals("only once", receive(zelda, samus, message))
+
+        // the session is gone (e.g. reinstall or broken), and someone sends the same message again
+        zelda.store.deleteSession(samus.address)
+        assertFailsWith<ReusedBaseKeyException> {
+            receive(zelda, samus, message)
+        }
+    }
+
+    @Test
+    fun testReusedBaseKeyComesThrough() {
+        val error = ReusedBaseKeyException("seen that one before")
+        val replayStore = object : ProtocolStore by zelda.store {
+            override fun markKyberPreKeyUsed(id: Int, signedPreKeyId: Int, baseKey: PublicKey) {
+                throw error
+            }
+        }
+        startSession(samus, zelda, zelda.getBundle())
+        val message = PreKeySignalMessage.deserialize(send(samus, zelda, "hi").serialize())
+
+        val thrown = assertFailsWith<ReusedBaseKeyException> {
+            SessionCipher(replayStore, samus.address, zelda.address).decrypt(message)
+        }
+        assertSame(error, thrown)
     }
 
     @Test

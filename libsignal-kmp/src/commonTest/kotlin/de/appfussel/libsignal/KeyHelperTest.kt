@@ -86,6 +86,24 @@ class KeyHelperTest {
     }
 
     @Test
+    fun testKyberPreKeys() {
+        val identity = KeyHelper.generateIdentityKeyPair()
+        val max = KeyHelper.MAX_PRE_KEY_ID
+        val kyberPreKeys = KeyHelper.generateKyberPreKeys(identity, max - 1, 3, 5678)
+
+        assertEquals(3, kyberPreKeys.size)
+        assertEquals(max - 1, kyberPreKeys[0].id)
+        assertEquals(max, kyberPreKeys[1].id)
+        assertEquals(1, kyberPreKeys[2].id)
+        for (kyberPreKey in kyberPreKeys) {
+            assertEquals(5678, kyberPreKey.timestamp)
+            val publicKeyBytes = kyberPreKey.keyPair.publicKey.serialize()
+            assertTrue(identity.identityKey.publicKey.verify(publicKeyBytes, kyberPreKey.signature))
+        }
+        assertFailsWith<IllegalArgumentException> { KeyHelper.generateKyberPreKeys(identity, 0, 1) }
+    }
+
+    @Test
     fun testKyberPreKey() {
         val identity = KeyHelper.generateIdentityKeyPair()
         val kyberPreKey = KeyHelper.generateKyberPreKey(identity, 2, 5678)

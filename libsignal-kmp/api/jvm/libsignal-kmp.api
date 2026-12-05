@@ -112,10 +112,12 @@ public final class de/appfussel/libsignal/InMemoryIdentityKeyStore : de/appfusse
 
 public final class de/appfussel/libsignal/InMemoryKyberPreKeyStore : de/appfussel/libsignal/KyberPreKeyStore {
 	public fun <init> ()V
+	public final fun containsKyberPreKey (I)Z
 	public final fun isKyberPreKeyUsed (I)Z
+	public final fun isLastResortKyberPreKey (I)Z
 	public fun loadKyberPreKey (I)Lde/appfussel/libsignal/KyberPreKeyRecord;
 	public fun markKyberPreKeyUsed (IILde/appfussel/libsignal/PublicKey;)V
-	public fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;)V
+	public fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;Z)V
 }
 
 public final class de/appfussel/libsignal/InMemoryPreKeyStore : de/appfussel/libsignal/PreKeyStore {
@@ -151,7 +153,7 @@ public final class de/appfussel/libsignal/InMemoryProtocolStore : de/appfussel/l
 	public fun markKyberPreKeyUsed (IILde/appfussel/libsignal/PublicKey;)V
 	public fun removePreKey (I)V
 	public fun saveIdentity (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/IdentityKey;)Lde/appfussel/libsignal/IdentityChange;
-	public fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;)V
+	public fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;Z)V
 	public fun storePreKey (ILde/appfussel/libsignal/PreKeyRecord;)V
 	public fun storeSenderKey (Lde/appfussel/libsignal/ProtocolAddress;Lkotlin/uuid/Uuid;Lde/appfussel/libsignal/SenderKeyRecord;)V
 	public fun storeSession (Lde/appfussel/libsignal/ProtocolAddress;Lde/appfussel/libsignal/SessionRecord;)V
@@ -238,8 +240,10 @@ public final class de/appfussel/libsignal/KeyHelper {
 	public final fun generateIdentityKeyPair ()Lde/appfussel/libsignal/IdentityKeyPair;
 	public final fun generateKyberPreKey (Lde/appfussel/libsignal/IdentityKeyPair;IJ)Lde/appfussel/libsignal/KyberPreKeyRecord;
 	public static synthetic fun generateKyberPreKey$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/IdentityKeyPair;IJILjava/lang/Object;)Lde/appfussel/libsignal/KyberPreKeyRecord;
-	public final fun generatePreKeyUpload (Lde/appfussel/libsignal/ProtocolStore;IIIIIJ)Lde/appfussel/libsignal/PreKeyUpload;
-	public static synthetic fun generatePreKeyUpload$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/ProtocolStore;IIIIIJILjava/lang/Object;)Lde/appfussel/libsignal/PreKeyUpload;
+	public final fun generateKyberPreKeys (Lde/appfussel/libsignal/IdentityKeyPair;IIJ)Ljava/util/List;
+	public static synthetic fun generateKyberPreKeys$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/IdentityKeyPair;IIJILjava/lang/Object;)Ljava/util/List;
+	public final fun generatePreKeyUpload (Lde/appfussel/libsignal/ProtocolStore;IIIIIIIJ)Lde/appfussel/libsignal/PreKeyUpload;
+	public static synthetic fun generatePreKeyUpload$default (Lde/appfussel/libsignal/KeyHelper;Lde/appfussel/libsignal/ProtocolStore;IIIIIIIJILjava/lang/Object;)Lde/appfussel/libsignal/PreKeyUpload;
 	public final fun generatePreKeys (II)Ljava/util/List;
 	public final fun generateRegistrationId ()I
 	public final fun generateSignedPreKey (Lde/appfussel/libsignal/IdentityKeyPair;IJ)Lde/appfussel/libsignal/SignedPreKeyRecord;
@@ -275,7 +279,7 @@ public final class de/appfussel/libsignal/KyberPreKeyRecord$Companion {
 public abstract interface class de/appfussel/libsignal/KyberPreKeyStore {
 	public abstract fun loadKyberPreKey (I)Lde/appfussel/libsignal/KyberPreKeyRecord;
 	public abstract fun markKyberPreKeyUsed (IILde/appfussel/libsignal/PublicKey;)V
-	public abstract fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;)V
+	public abstract fun storeKyberPreKey (ILde/appfussel/libsignal/KyberPreKeyRecord;Z)V
 }
 
 public final class de/appfussel/libsignal/KyberPublicPreKey {
@@ -355,15 +359,17 @@ public abstract interface class de/appfussel/libsignal/PreKeyStore {
 }
 
 public final class de/appfussel/libsignal/PreKeyUpload {
-	public fun <init> (IILde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/SignedPublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;Ljava/util/List;)V
+	public fun <init> (IILde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/SignedPublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (IILde/appfussel/libsignal/IdentityKey;Lde/appfussel/libsignal/SignedPublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getDeviceId ()I
 	public final fun getIdentityKey ()Lde/appfussel/libsignal/IdentityKey;
 	public final fun getKyberPreKey ()Lde/appfussel/libsignal/KyberPublicPreKey;
+	public final fun getKyberPreKeys ()Ljava/util/List;
 	public final fun getPreKeys ()Ljava/util/List;
 	public final fun getRegistrationId ()I
 	public final fun getSignedPreKey ()Lde/appfussel/libsignal/SignedPublicPreKey;
-	public final fun toBundle (Lde/appfussel/libsignal/PublicPreKey;)Lde/appfussel/libsignal/PreKeyBundle;
-	public static synthetic fun toBundle$default (Lde/appfussel/libsignal/PreKeyUpload;Lde/appfussel/libsignal/PublicPreKey;ILjava/lang/Object;)Lde/appfussel/libsignal/PreKeyBundle;
+	public final fun toBundle (Lde/appfussel/libsignal/PublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;)Lde/appfussel/libsignal/PreKeyBundle;
+	public static synthetic fun toBundle$default (Lde/appfussel/libsignal/PreKeyUpload;Lde/appfussel/libsignal/PublicPreKey;Lde/appfussel/libsignal/KyberPublicPreKey;ILjava/lang/Object;)Lde/appfussel/libsignal/PreKeyBundle;
 }
 
 public final class de/appfussel/libsignal/PrivateKey {
@@ -416,6 +422,11 @@ public final class de/appfussel/libsignal/PublicPreKeysKt {
 	public static final fun toPublicPreKey (Lde/appfussel/libsignal/KyberPreKeyRecord;)Lde/appfussel/libsignal/KyberPublicPreKey;
 	public static final fun toPublicPreKey (Lde/appfussel/libsignal/PreKeyRecord;)Lde/appfussel/libsignal/PublicPreKey;
 	public static final fun toPublicPreKey (Lde/appfussel/libsignal/SignedPreKeyRecord;)Lde/appfussel/libsignal/SignedPublicPreKey;
+}
+
+public final class de/appfussel/libsignal/ReusedBaseKeyException : de/appfussel/libsignal/SignalException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 }
 
 public final class de/appfussel/libsignal/SenderKeyDistributionMessage {

@@ -28,6 +28,10 @@ public class UntrustedIdentityException(
     public val identityKey: IdentityKey? = null
 ) : SignalException(message, cause)
 
+// a last resort Kyber key was used with the same base key again, so someone sent the same PREKEY message twice.
+// the KyberPreKeyStore throws it in markKyberPreKeyUsed
+public class ReusedBaseKeyException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
+
 public class DuplicateMessageException(message: String?, cause: Throwable? = null) : SignalException(message, cause)
 
 public class InvalidSessionException(message: String?, cause: Throwable? = null) : SignalException(message, cause)

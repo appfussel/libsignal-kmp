@@ -92,12 +92,13 @@ Every device creates its keys once and uploads the public parts to the server:
 val store = InMemoryProtocolStore(IdentityKeyPair.generate(), KeyHelper.generateRegistrationId())
 
 // saves the private keys in the store and returns the public ones
-val upload = KeyHelper.generatePreKeyUpload(store, deviceId = 1, signedPreKeyId = 1, kyberPreKeyId = 1, preKeyStart = 1, preKeyCount = 100)
+val upload = KeyHelper.generatePreKeyUpload(store, deviceId = 1, signedPreKeyId = 1, kyberPreKeyId = 1, preKeyStart = 1, preKeyCount = 100, kyberPreKeyStart = 2, kyberPreKeyCount = 100)
 
-// upload.identityKey, upload.signedPreKey, upload.kyberPreKey and upload.preKeys -> server
+// upload.identityKey, upload.signedPreKey, upload.kyberPreKey, upload.preKeys and upload.kyberPreKeys -> server
 ```
 
-The server should give out one of the one-time pre keys per request and delete it after that.
+The server should give out one of the one-time pre keys and one of the one-time Kyber keys per request and
+delete them after that. When the one-time Kyber keys are used up, it gives out `kyberPreKey` (the last resort key).
 
 ### 1:1 chat
 

@@ -5,6 +5,7 @@ import kotlin.uuid.toKotlinUuid
 import org.signal.libsignal.protocol.IdentityKey as JavaIdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair as JavaIdentityKeyPair
 import org.signal.libsignal.protocol.InvalidKeyIdException as JavaInvalidKeyIdException
+import org.signal.libsignal.protocol.ReusedBaseKeyException as JavaReusedBaseKeyException
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 import org.signal.libsignal.protocol.groups.state.SenderKeyRecord as JavaSenderKeyRecord
@@ -131,8 +132,9 @@ internal class JavaKyberPreKeyStoreAdapter(private val store: KyberPreKeyStore) 
         throw UnsupportedOperationException("not needed")
     }
 
+    // libsignal doesn't store Kyber keys itself, and we wouldn't know if it's a last resort key
     override fun storeKyberPreKey(kyberPreKeyId: Int, record: JavaKyberPreKeyRecord) {
-        store.storeKyberPreKey(kyberPreKeyId, KyberPreKeyRecord(record))
+        throw UnsupportedOperationException("not needed")
     }
 
     override fun containsKyberPreKey(kyberPreKeyId: Int): Boolean {
@@ -140,7 +142,14 @@ internal class JavaKyberPreKeyStoreAdapter(private val store: KyberPreKeyStore) 
     }
 
     override fun markKyberPreKeyUsed(kyberPreKeyId: Int, signedPreKeyId: Int, baseKey: ECPublicKey) {
-        store.markKyberPreKeyUsed(kyberPreKeyId, signedPreKeyId, PublicKey(baseKey))
+        try {
+            store.markKyberPreKeyUsed(kyberPreKeyId, signedPreKeyId, PublicKey(baseKey))
+        } catch (e: ReusedBaseKeyException) {
+            // same as with InvalidKeyIdException, libsignal only lets its own one through
+            val javaException = JavaReusedBaseKeyException(e.message)
+            javaException.initCause(e)
+            throw javaException
+        }
     }
 }
 
