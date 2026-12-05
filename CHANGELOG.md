@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (upcoming)
+## 0.3.0
 
 - uses libsignal 0.108.7 (was 0.106.0)
 - better exceptions: `address` + `identityKey` in `UntrustedIdentityException`, `address` in
