@@ -193,3 +193,33 @@ or [Patreon](https://www.patreon.com/cw/appfussel).
 ## License
 
 AGPL-3.0, because libsignal is AGPL too. See [LICENSE](LICENSE).
+
+## AI Disclosure
+
+👤 Human only · 🤝 AI-assisted (reviewed and adjusted by a human) · 🤖 AI-generated
+
+### Design & Planning
+- 👤 Concept & feature planning
+- 👤 Interface and Usability
+- 👤 Architecture decisions
+
+### Development
+- 👤 Writing application code
+- 👤 Refactoring
+- 👤 Debugging
+- 👤 Bug fixing
+- 👤 Code review
+
+### Testing
+- 👤 Writing automated tests
+- 👤 Manual testing
+
+### Build & Deployment
+- 👤 CI/CD pipeline
+- 👤 Release management & publishing
+
+### Documentation & Assets
+- 👤 README
+- 👤 JSdoc / rustdoc
+
+> All AI-assisted work was done with the Enterprise Plan of Claude Code, which means none of the given input is allowed for AI training. Which in this project is... nothing.
